@@ -51,7 +51,7 @@ namespace RValley.Client
             
             // HERE WE RUN THINGS LIKE ANIMATION AS WELL AS THE PLAYER.
 
-            this.server.player[0].Update(this.server.mobManager.enemies);
+            this.server.player[0].Update(MobManager.enemies);
             this.server.player[0].Movement(this.move);
 
             // here we do the attacks.
@@ -59,11 +59,11 @@ namespace RValley.Client
             if (!this.server.player[0].primaryAttackActive && this.server.player[0].primaryAttackFinished)
             {
                 this.server.player[0].primaryAttackFinished = false;
-                this.server.player[0].PrimaryAttack(this.server.mobManager.enemies, this.mousePosition);
+                this.server.player[0].PrimaryAttack(MobManager.enemies, this.mousePosition);
 
             }
 
-            this.server.player[0].AutoAttack(this.server.mobManager.enemies);
+            this.server.player[0].AutoAttack(MobManager.enemies);
 
             var mouseState = Mouse.GetState();
 
@@ -118,7 +118,7 @@ namespace RValley.Client
             
             // we do the animations.
             this.server.player[0].Animation();
-            this.server.mobManager.Animation();
+            MobManager.Animation();
 
             return;
         }
@@ -193,13 +193,12 @@ namespace RValley.Client
             */
         }
     
-
         public SpriteBatch Draw(SpriteBatch spriteBatch, EnemyHealthBar enemyHealthBar) {
 
             // HERE WE DRAW EVERITHING:
             spriteBatch = MapManager.Draw(spriteBatch);
             //spriteBatch = this.server.objectManager.Draw(spriteBatch, this.server.mapManager);
-            spriteBatch = this.server.mobManager.Draw(spriteBatch, enemyHealthBar);
+            spriteBatch = MobManager.Draw(spriteBatch, enemyHealthBar);
             for (int i = 0; i < this.server.player.Count; i++)
             {
                 spriteBatch = this.server.player[i].Draw(spriteBatch);

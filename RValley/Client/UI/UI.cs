@@ -1,10 +1,5 @@
 ﻿using Microsoft.Xna.Framework.Graphics;
 using RValley.Entities;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace RValley.Client.UI
 {
@@ -30,9 +25,6 @@ namespace RValley.Client.UI
         public void LoadContent(Texture2D[][] textures) {
             this.textures = textures;
             this.healthBar.LoadContent(this.textures[(int)UIEnums.UIElement.HEALTHBAR]);
-
-
-
         }
 
     }

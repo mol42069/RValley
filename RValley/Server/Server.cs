@@ -1,15 +1,8 @@
 ﻿using RValley.Entities;
 using RValley.Maps;
-using System;
 using System.Collections.Generic;
-using System.Data;
-using System.Linq;
-using System.Text;
 using System.Threading;
-using System.Threading.Tasks;
 using System.Diagnostics;
-using System.Runtime.Serialization;
-using RValley.Maps.MapObjects;
 using ObjectManager = RValley.Maps.MapObjects.ObjectManager;
 
 namespace RValley.Server
@@ -19,7 +12,6 @@ namespace RValley.Server
         public bool running, initialized, stillAliveSignal;
         private Stopwatch sAStopwatch, stopwatch;
         private Thread networkingThread;
-        public MobManager mobManager;
         public ObjectManager objectManager;
         public List<Player> player;
         public long stillAliveTimerMax_ms, frameTime_ms;    // we use these to check if the client is still running.
@@ -32,7 +24,6 @@ namespace RValley.Server
             this.running = true;
             this.player = new List<Player>();
             this.player.Add(new Player());
-            this.mobManager = new MobManager();
             int[] startingmappos = new int[2] {-100, -100};
             this.stopwatch = new Stopwatch();
             this.sAStopwatch = new Stopwatch();
@@ -77,7 +68,7 @@ namespace RValley.Server
                 {
                     this.player[i].drawPosition = MapManager.calculateDrawPositionEntity(this.player[i].position);
                 }
-                this.mobManager.ServerSideUpdate(this.player); // here we update the mobs(basicly everything except Taking Damage)
+                MobManager.ServerSideUpdate(this.player); // here we update the mobs(basicly everything except Taking Damage)
                 
                 // ----------------------------------------------------------------------------
 

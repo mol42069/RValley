@@ -6,7 +6,6 @@ using RValley.Entities;
 using RValley.Items.Projectiles;
 using RValley.Maps;
 using System.Threading;
-using RValley.Client.UI;
 
 namespace RValley
 {
@@ -18,7 +17,6 @@ namespace RValley
         private Server.Server server;
         private Client.Client client;
         private Player player;
-        private MobManager mobManager;
         private Texture2D[][] playerSprites;
         public enums.GameState gameState;
         private int[] screenSize;
@@ -42,7 +40,7 @@ namespace RValley
 
             this.gameState = enums.GameState.MENU;
             this.player = new Player();
-            this.mobManager = new MobManager();
+            
             this.server = new Server.Server(this.screenSize);
             this.client = new Client.Client(this.server);
 
@@ -144,7 +142,7 @@ namespace RValley
                     }
                 }
                 // now we give these spritesheets to the mob manager.
-                this.server.mobManager.LoadContent(mobSprites);
+                MobManager.LoadContent(mobSprites);
             }
             
             // here we load the maps (currently only one)
@@ -243,7 +241,7 @@ namespace RValley
 
                 Texture2D[][] projectileSprites = new Texture2D[(int)ProjEnums.Projectile.MAX][] {ExplosiveBallSprites, FireBallSprites, TNTSprites};
 
-                this.server.mobManager.LoadProjContent(projectileSprites);            
+                MobManager.LoadProjContent(projectileSprites);            
             }
 
             // load Object sprites

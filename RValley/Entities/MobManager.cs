@@ -1,155 +1,164 @@
-﻿using System;
+﻿
+using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Reflection.Metadata;
-using System.Text;
-using System.Threading.Tasks;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework;
 using RValley.Entities.Enemies;
 using RValley.Entities;
 using RValley.Maps;
-using System.Numerics;
-using System.Threading;
 using RValley.Client.UI;
 using RValley.Items.Projectiles;
 
 namespace RValley
 {
-    internal class MobManager
+    internal static class MobManager
     {
-        public List<Entities.Enemies.Enemies> enemies;
-        private Texture2D[][][] sprites;
-        private Texture2D[][] projectileSprites;
-        private Rectangle[][][][] sourceRectangle;
-        private Random rand;
-       
-        public MobManager() {
-            this.enemies = new List<Enemies> { };
-            this.rand = new Random();
-        }
+        public static List<Enemies> enemies = new List<Enemies>();
 
-        private void CreateSourceRectangles() {
-            // Here we create our sourceRectangles so we can switch between sprites.
+        private static Texture2D[][][] sprites;
+        private static Texture2D[][] projectileSprites;
+        private static Rectangle[][][][] sourceRectangle;
+        private static Random rand = new Random();
 
-            // we create an array for all the different EnemyClasses:
-            this.sourceRectangle = new Rectangle[this.sprites.Length][][][];
+        private static void CreateSourceRectangles()
+        {
+            sourceRectangle = new Rectangle[sprites.Length][][][];
 
-            // !!! SPRITES FOR ENEMIES MUST BE THE SAME HEIGHT AS WIDTH !!!
             int spriteSize;
 
-            for (int i = 0; i < this.sprites.Length; i++)
-            {   // we create an array for all the different EnemyClasses
-                this.sourceRectangle[i] = new Rectangle[this.sprites[i].Length][][];
+            for (int i = 0; i < sprites.Length; i++)
+            {
+                sourceRectangle[i] = new Rectangle[sprites[i].Length][][];
 
-                for (int j = 0; j < this.sprites[i].Length; j++)
-                {   // we create an array for all the different EntityStates
-                    this.sourceRectangle[i][j] = new Rectangle[this.sprites[i][j].Length][];
+                for (int j = 0; j < sprites[i].Length; j++)
+                {
+                    sourceRectangle[i][j] = new Rectangle[sprites[i][j].Length][];
 
-                    for (int k = 0; k < this.sprites[i][j].Length; k++)
-                    {   // we create an array for all the actual Rectangles.                        
-                        spriteSize = this.sprites[i][j][k].Height;
-                
-                        this.sourceRectangle[i][j][k] = new Rectangle[(int)(this.sprites[i][j][k].Width / spriteSize)];
+                    for (int k = 0; k < sprites[i][j].Length; k++)
+                    {
+                        spriteSize = sprites[i][j][k].Height;
 
-                        for (int n = 0; n < (this.sprites[i][j][k].Width / spriteSize);  n++) 
+                        sourceRectangle[i][j][k] =
+                            new Rectangle[sprites[i][j][k].Width / spriteSize];
+
+                        for (int n = 0; n < sprites[i][j][k].Width / spriteSize; n++)
                         {
-                            // we create the sourcerectangles and add them to our array in the same configuration as the spriteSheets are.                            
-                            this.sourceRectangle[i][j][k][n] = new Rectangle(n * spriteSize, 0, spriteSize, spriteSize);                        
+                            sourceRectangle[i][j][k][n] =
+                                new Rectangle(n * spriteSize, 0, spriteSize, spriteSize);
                         }
-                    }                
-                }            
+                    }
+                }
             }
-            return;
         }
 
-        public void LoadContent(Texture2D[][][] sprites) {
-            this.sprites = sprites;
-            this.CreateSourceRectangles();
-
-            return;
-        }
-        public void LoadProjContent(Texture2D[][] sprites)
+        public static void LoadContent(Texture2D[][][] sprites)
         {
-            this.projectileSprites = sprites;
-
-            return;
+            MobManager.sprites = sprites;
+            CreateSourceRectangles();
         }
 
-        public void ServerSideUpdate(List<Player> player)
+        public static void LoadProjContent(Texture2D[][] sprites)
         {
-            if (this.sprites == null) return;
-            
-            for (int i = 0; i < this.enemies.Count; i++)
-            {   // here we Update all the mobs and let their AI move them.
-                this.enemies[i].Update(player);
+            projectileSprites = sprites;
+        }
 
-                if (this.enemies[i].hp <= 0 && this.enemies[i].projectiles != null && 
-                    this.enemies[i].projectiles.Count == 0) 
-                    this.enemies.RemoveAt(i);
+        public static void ServerSideUpdate(List<Player> player)
+        {
+            if (sprites == null) return;
+
+            for (int i = enemies.Count - 1; i >= 0; i--)
+            {
+                enemies[i].Update(player);
+
+                if (enemies[i].hp <= 0 &&
+                    enemies[i].projectiles != null &&
+                    enemies[i].projectiles.Count == 0)
+                {
+                    enemies.RemoveAt(i);
+                }
             }
-            this.Spawn(player);
+
+            Spawn(player);
         }
-        public void ClientSideUpdate()
+
+        public static void ClientSideUpdate()
         {
             // needed ?
-
         }
 
-        private void Spawn(List<Player> player) {
-
-            if (this.projectileSprites == null) return;
-
-            // here we spawn the enemies for now we do this manualy so we need to change this when we have rooms.
+        private static void Spawn(List<Player> player)
+        {
+            if (projectileSprites == null) return;
             if (MapManager.backgroundSprite == null) return;
 
-            if (this.enemies.Count < 20) 
+            if (enemies.Count < 20)
             {
-                int x = this.rand.Next(0, 2);
-                //x = 1;
-                //int[] newPos = new int[2] {this.rand.Next(0, 1000), this.rand.Next(0, 800) };
-                int[] newPos = new int[2] {this.rand.Next(0, MapManager.backgroundSprite.Width), this.rand.Next(0, MapManager.backgroundSprite.Height) };
+                int x = rand.Next(0, 2);
 
-                switch (x) {    
+                int[] newPos = new int[]
+                {
+                    rand.Next(0, MapManager.backgroundSprite.Width),
+                    rand.Next(0, MapManager.backgroundSprite.Height)
+                };
+
+                switch (x)
+                {
                     case 0:
-                        this.enemies.Add(new Zombie(newPos, new int[2] { this.rand.Next(-50, 50), this.rand.Next(-50, 50) }, this.rand.Next(0, 4)));
-                        this.enemies[this.enemies.Count - 1].LoadContent(this.sprites[(int)enums.EnemyType.GOBLIN][(int)enums.GoblinClass.TORCH], this.sourceRectangle[(int)enums.EnemyType.GOBLIN][(int)enums.GoblinClass.TORCH]);
+                        enemies.Add(new Zombie(
+                            newPos,
+                            new int[] { rand.Next(-50, 50), rand.Next(-50, 50) },
+                            rand.Next(0, 4)));
+
+                        enemies[enemies.Count - 1].LoadContent(
+                            sprites[(int)enums.EnemyType.GOBLIN][(int)enums.GoblinClass.TORCH],
+                            sourceRectangle[(int)enums.EnemyType.GOBLIN][(int)enums.GoblinClass.TORCH]);
                         break;
 
                     case 1:
-                        this.enemies.Add(new TNTGoblin(newPos, new int[2] { this.rand.Next(-50, 50), this.rand.Next(-50, 50) }, this.rand.Next(0, 4)));
-                        this.enemies[this.enemies.Count - 1].LoadContent(this.sprites[(int)enums.EnemyType.GOBLIN][(int)enums.GoblinClass.TNT], this.sourceRectangle[(int)enums.EnemyType.GOBLIN][(int)enums.GoblinClass.TORCH]);
-                        Texture2D[][] enemyProjSprite = new Texture2D[1][] {this.projectileSprites[(int)ProjEnums.Projectile.TNT] };
-                        this.enemies[this.enemies.Count - 1].LoadProjectileContent(this.projectileSprites);
+                        enemies.Add(new TNTGoblin(
+                            newPos,
+                            new int[] { rand.Next(-50, 50), rand.Next(-50, 50) },
+                            rand.Next(0, 4)));
+
+                        enemies[enemies.Count - 1].LoadContent(
+                            sprites[(int)enums.EnemyType.GOBLIN][(int)enums.GoblinClass.TNT],
+                            sourceRectangle[(int)enums.EnemyType.GOBLIN][(int)enums.GoblinClass.TORCH]);
+
+                        enemies[enemies.Count - 1].LoadProjectileContent(projectileSprites);
                         break;
 
                     default:
-                        this.enemies.Add(new Orc(newPos, new int[2] { this.rand.Next(-50, 50), this.rand.Next(-50, 50) }, this.rand.Next(0, 4)));
-                        this.enemies[this.enemies.Count - 1].LoadContent(this.sprites[(int)enums.EnemyType.GOBLIN][(int)enums.GoblinClass.TNT], this.sourceRectangle[(int)enums.EnemyType.GOBLIN][(int)enums.GoblinClass.TNT]);
+                        enemies.Add(new Orc(
+                            newPos,
+                            new int[] { rand.Next(-50, 50), rand.Next(-50, 50) },
+                            rand.Next(0, 4)));
+
+                        enemies[enemies.Count - 1].LoadContent(
+                            sprites[(int)enums.EnemyType.GOBLIN][(int)enums.GoblinClass.TNT],
+                            sourceRectangle[(int)enums.EnemyType.GOBLIN][(int)enums.GoblinClass.TNT]);
                         break;
                 }
             }
         }
 
-        public SpriteBatch Draw(SpriteBatch spriteBatch, EnemyHealthBar enemyHealthBar) {
-            // TODO: maybe add damage / hp / particles for the enemies.
+        public static SpriteBatch Draw(SpriteBatch spriteBatch, EnemyHealthBar enemyHealthBar)
+        {
+            spriteBatch = enemyHealthBar.Draw(spriteBatch, enemies);
 
-            spriteBatch = enemyHealthBar.Draw(spriteBatch, this.enemies);
-
-            for (int i = 0; i < this.enemies.Count; i++)
+            for (int i = 0; i < enemies.Count; i++)
             {
-                spriteBatch = this.enemies[i].Draw(spriteBatch);
+                spriteBatch = enemies[i].Draw(spriteBatch);
             }
-            
-            return spriteBatch; 
+
+            return spriteBatch;
         }
 
-
-        public void Animation() {
-            for (int i = 0; i < this.enemies.Count; i++) {
-                this.enemies[i].Animation();
+        public static void Animation()
+        {
+            for (int i = 0; i < enemies.Count; i++)
+            {
+                enemies[i].Animation();
             }
-            return;
         }
     }
 }
