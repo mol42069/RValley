@@ -26,7 +26,7 @@ namespace RValley.Client.UI
             this.height = 15;
         }
 
-        public SpriteBatch Draw(SpriteBatch spriteBatch, List<Enemies> enemy, MapManager mapManager) 
+        public SpriteBatch Draw(SpriteBatch spriteBatch, List<Enemies> enemy) 
         {
             for (int i = 0; i < enemy.Count; i++) {
                 if (enemy[i].hp <= 0) continue;
@@ -40,7 +40,7 @@ namespace RValley.Client.UI
                     enemy[i].hitBox.Y - 10
                 };
 
-                tempbr = mapManager.calculateDrawPositionEntity(tempbr);
+                tempbr = MapManager.calculateDrawPositionEntity(tempbr);
 
                 this.baseRectangle.X = tempbr[0];
                 this.baseRectangle.Y = tempbr[1];

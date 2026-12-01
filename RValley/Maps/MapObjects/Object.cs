@@ -46,9 +46,9 @@ namespace RValley.Maps.MapObjects
             else return false;
         }
 
-        public SpriteBatch Draw(SpriteBatch spriteBatch, MapManager mapManager)
+        public SpriteBatch Draw(SpriteBatch spriteBatch)
         {
-            int[] tempPos = mapManager.calculateDrawPositionEntity(this.pos);
+            int[] tempPos = MapManager.calculateDrawPositionEntity(this.pos);
             this.drawRect.X = tempPos[0];
             this.drawRect.Y = tempPos[1];
             for (int i = 0; i < this.spritesheet.Length; i++)

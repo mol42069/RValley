@@ -1,11 +1,7 @@
-﻿using Microsoft.Xna.Framework.Graphics;
-using RValley.Items.Projectiles;
+﻿using RValley.Items.Projectiles;
 using RValley.Maps;
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace RValley.Entities.Enemies
 {
@@ -48,7 +44,7 @@ namespace RValley.Entities.Enemies
             base.primaryAttackActive = false;
         }
 
-        public override void Update(List<Player> player, MapManager mapManager)
+        public override void Update(List<Player> player)
         {
             // Update the Projectiles if there are any
             if (base.projectiles.Count != 0)
@@ -63,9 +59,9 @@ namespace RValley.Entities.Enemies
                 }
             }
 
-            base.drawPosition = mapManager.calculateDrawPositionEntity(this.position);
+            base.drawPosition = MapManager.calculateDrawPositionEntity(this.position);
 
-            if (mapManager.backgroundSprite != null)
+            if (MapManager.backgroundSprite != null)
             {
                 base.hitBox.X = base.position[0] + base.hitBoxOffset[0];
                 base.hitBox.Y = base.position[1] + base.hitBoxOffset[1];
@@ -97,10 +93,10 @@ namespace RValley.Entities.Enemies
                 }
                 else
                 {
-                    base.Movement(base.AI(player), mapManager);
+                    base.Movement(base.AI(player));
                 }
 
-                base.Update(mapManager);
+                base.Update();
 
                 if (this.lAttack > 0)
                 {

@@ -167,10 +167,10 @@ namespace RValley.Items.Projectiles
             return false;
         }
 
-        public SpriteBatch Draw(SpriteBatch spriteBatch, MapManager mapManager)
+        public SpriteBatch Draw(SpriteBatch spriteBatch)
         {   
             int[] tempPos = new int[2] {this.rectangle.X, this.rectangle.Y};
-            int[] drawPos = mapManager.calculateDrawPositionEntity(tempPos);
+            int[] drawPos = MapManager.calculateDrawPositionEntity(tempPos);
 
             this.drawRectangle = new Rectangle(drawPos[0], drawPos[1], this.rectangle.Width, this.rectangle.Height);
 

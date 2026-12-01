@@ -51,19 +51,19 @@ namespace RValley.Client
             
             // HERE WE RUN THINGS LIKE ANIMATION AS WELL AS THE PLAYER.
 
-            this.server.player[0].Update(this.server.mapManager, this.server.mobManager.enemies);
-            this.server.player[0].Movement(this.move, this.server.mapManager);
+            this.server.player[0].Update(this.server.mobManager.enemies);
+            this.server.player[0].Movement(this.move);
 
             // here we do the attacks.
 
             if (!this.server.player[0].primaryAttackActive && this.server.player[0].primaryAttackFinished)
             {
                 this.server.player[0].primaryAttackFinished = false;
-                this.server.player[0].PrimaryAttack(this.server.mobManager.enemies, this.mousePosition, this.server.mapManager);
+                this.server.player[0].PrimaryAttack(this.server.mobManager.enemies, this.mousePosition);
 
             }
 
-            this.server.player[0].AutoAttack(this.server.mobManager.enemies, this.server.mapManager);
+            this.server.player[0].AutoAttack(this.server.mobManager.enemies);
 
             var mouseState = Mouse.GetState();
 
@@ -114,6 +114,8 @@ namespace RValley.Client
 
             this.pastMouseClicked = this.mouseClicked;
 
+            DmgNumberManager.Update();
+            
             // we do the animations.
             this.server.player[0].Animation();
             this.server.mobManager.Animation();
@@ -195,12 +197,12 @@ namespace RValley.Client
         public SpriteBatch Draw(SpriteBatch spriteBatch, EnemyHealthBar enemyHealthBar) {
 
             // HERE WE DRAW EVERITHING:
-            spriteBatch = this.server.mapManager.Draw(spriteBatch);
+            spriteBatch = MapManager.Draw(spriteBatch);
             //spriteBatch = this.server.objectManager.Draw(spriteBatch, this.server.mapManager);
-            spriteBatch = this.server.mobManager.Draw(spriteBatch, this.server.mapManager, enemyHealthBar);
+            spriteBatch = this.server.mobManager.Draw(spriteBatch, enemyHealthBar);
             for (int i = 0; i < this.server.player.Count; i++)
             {
-                spriteBatch = this.server.player[i].Draw(spriteBatch, this.server.mapManager);
+                spriteBatch = this.server.player[i].Draw(spriteBatch);
             }
 
             spriteBatch = DmgNumberManager.Draw(spriteBatch);

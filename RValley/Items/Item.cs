@@ -43,21 +43,21 @@ namespace RValley.Items
 
         }
 
-        public virtual void AutoAttack(List<Enemies> enemies, MapManager mapManager, Texture2D[] sprite, int[] playerPos) { 
+        public virtual void AutoAttack(List<Enemies> enemies, Texture2D[] sprite, int[] playerPos) { 
         
         
         }
 
-        public virtual SpriteBatch Draw(SpriteBatch spriteBatch, MapManager mapManager)
+        public virtual SpriteBatch Draw(SpriteBatch spriteBatch)
         {
 
             
             return spriteBatch;
         }
 
-        public virtual void PrimaryAttack(List<Enemies> enemies, int[] targetPosition, MapManager mapManager, Texture2D[] projectileSprites, int[] playerPos) {
+        public virtual void PrimaryAttack(List<Enemies> enemies, int[] targetPosition, Texture2D[] projectileSprites, int[] playerPos) {
             // manual Attacks.
-            List<Enemies> targets = this.findTargetsManual(enemies, targetPosition, mapManager);
+            List<Enemies> targets = this.findTargetsManual(enemies, targetPosition);
 
             for (int i = 0; i < targets.Count; i++)
             {
@@ -69,7 +69,7 @@ namespace RValley.Items
 
         }
 
-        protected List<Enemies> findTargetsManual(List<Enemies> enemies, int[] targetPosition, MapManager mapManager) { 
+        protected List<Enemies> findTargetsManual(List<Enemies> enemies, int[] targetPosition) { 
             List<Enemies> targets = new List<Enemies>();
 
             for (int i = 0; i < enemies.Count; i++) 
@@ -77,7 +77,7 @@ namespace RValley.Items
                 if (enemies[i].distance <= this.reach) 
                 {
                     int[] drawHitBox = new int[2] { enemies[i].hitBox.Center.X, enemies[i].hitBox.Center.Y };
-                    drawHitBox = mapManager.calculateDrawPositionEntity(drawHitBox);
+                    drawHitBox = MapManager.calculateDrawPositionEntity(drawHitBox);
 
                     int mouseDistanceX = targetPosition[0] - drawHitBox[0];
                     if (mouseDistanceX < 0) mouseDistanceX *= -1;

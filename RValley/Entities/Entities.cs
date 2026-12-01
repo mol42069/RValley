@@ -37,7 +37,7 @@ namespace RValley.Entities
 
         }
 
-        public virtual void Update(MapManager mapManager) 
+        public virtual void Update() 
         {
             if (this.lastMovement != null)
             {
@@ -46,18 +46,18 @@ namespace RValley.Entities
                 {
                     this.hitBox.X = 0;
                 }
-                else if (this.hitBox.X > mapManager.backgroundSprite.Width - this.hitBox.Width)
+                else if (this.hitBox.X > MapManager.backgroundSprite.Width - this.hitBox.Width)
                 {
-                    this.hitBox.X = mapManager.backgroundSprite.Width - this.hitBox.Width;
+                    this.hitBox.X = MapManager.backgroundSprite.Width - this.hitBox.Width;
                 }
                 // Y-Axis:
                 if (this.hitBox.Y < 0)
                 {
                     this.hitBox.Y = 0;
                 }
-                else if (this.hitBox.Y > mapManager.backgroundSprite.Height - this.hitBox.Height)
+                else if (this.hitBox.Y > MapManager.backgroundSprite.Height - this.hitBox.Height)
                 {
-                    this.hitBox.Y = mapManager.backgroundSprite.Height - this.hitBox.Height;
+                    this.hitBox.Y = MapManager.backgroundSprite.Height - this.hitBox.Height;
                 }
 
                 // HERE WE DO THE ATTACKS
@@ -153,7 +153,7 @@ namespace RValley.Entities
                 }
             }
         }
-        public virtual SpriteBatch Draw(SpriteBatch spriteBatch,MapManager mapManager){
+        public virtual SpriteBatch Draw(SpriteBatch spriteBatch){
             try
             {
                 spriteBatch.Draw(this.spriteSheets[(int)this.entityState], this.drawBox, this.sourceRectangle[(int)this.entityState][this.aniCount], Color.White);
@@ -174,7 +174,7 @@ namespace RValley.Entities
         }
 
 
-        public virtual void Movement(float[] move, MapManager mapManager)
+        public virtual void Movement(float[] move)
         {
             if(this.primaryAttackActive) return;
 
@@ -203,23 +203,21 @@ namespace RValley.Entities
             {
                 this.hitBox.X = 0;
             }
-            else if (this.hitBox.X > mapManager.backgroundSprite.Width - this.hitBox.Width)
+            else if (this.hitBox.X > MapManager.backgroundSprite.Width - this.hitBox.Width)
             {
-                this.hitBox.X = mapManager.backgroundSprite.Width - this.hitBox.Width;
+                this.hitBox.X = MapManager.backgroundSprite.Width - this.hitBox.Width;
             }
             // Y-Axis:
             if (this.hitBox.Y < 0)
             {
                 this.hitBox.Y = 0;
             }
-            else if (this.hitBox.Y > mapManager.backgroundSprite.Height - this.hitBox.Height)
+            else if (this.hitBox.Y > MapManager.backgroundSprite.Height - this.hitBox.Height)
             {
-                this.hitBox.Y = mapManager.backgroundSprite.Height - this.hitBox.Height;
+                this.hitBox.Y = MapManager.backgroundSprite.Height - this.hitBox.Height;
             }
             this.position[0] = this.hitBox.X - this.hitBoxOffset[0];
             this.position[1] = this.hitBox.Y - this.hitBoxOffset[1];
-
-
         }
 
         // we only want spriteSheets for one playerClass.

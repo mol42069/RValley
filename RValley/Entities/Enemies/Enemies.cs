@@ -22,7 +22,7 @@ namespace RValley.Entities.Enemies
         public Enemies() {
         }
 
-        public virtual void Update(List<Player> player, MapManager mapManager) 
+        public virtual void Update(List<Player> player) 
         {
             if (this.projectiles != null) {
                 for (int i = 0; i < this.projectiles.Count; i++)
@@ -31,7 +31,7 @@ namespace RValley.Entities.Enemies
                 }
             }
 
-            if (mapManager.backgroundSprite != null)
+            if (MapManager.backgroundSprite != null)
             {
                 base.hitBox.X = base.position[0] + base.hitBoxOffset[0];
                 base.hitBox.Y = base.position[1] + base.hitBoxOffset[1];
@@ -52,7 +52,7 @@ namespace RValley.Entities.Enemies
                     // here we will do the attacks.
                     base.lastMovement[0] = 0;
                     base.lastMovement[1] = 0;
-                    base.drawPosition = mapManager.calculateDrawPositionEntity(this.position);
+                    base.drawPosition = MapManager.calculateDrawPositionEntity(this.position);
                     base.drawBox.X = base.drawPosition[0];
                     base.drawBox.Y = base.drawPosition[1];
                     this.PrimaryAttack(player[0]);
@@ -61,13 +61,13 @@ namespace RValley.Entities.Enemies
                 else
                 {
 
-                    base.Movement(this.AI(player), mapManager);
+                    base.Movement(this.AI(player));
 
                     base.drawBox.X = base.drawPosition[0];
                     base.drawBox.Y = base.drawPosition[1];
                 }
-                base.drawPosition = mapManager.calculateDrawPositionEntity(base.position);
-                base.Update(mapManager);
+                base.drawPosition = MapManager.calculateDrawPositionEntity(base.position);
+                base.Update();
             }
         }
 
@@ -196,15 +196,15 @@ namespace RValley.Entities.Enemies
             }
         }
 
-        public override SpriteBatch Draw(SpriteBatch spriteBatch, MapManager mapManager)
+        public override SpriteBatch Draw(SpriteBatch spriteBatch)
         {
             if (this.projectiles != null) {
                 for (int i = 0; i < this.projectiles.Count; i++)
                 {
-                    spriteBatch = this.projectiles[i].Draw(spriteBatch, mapManager);
+                    spriteBatch = this.projectiles[i].Draw(spriteBatch);
                 }
             }
-            if (base.hp > 0) return base.Draw(spriteBatch, mapManager);
+            if (base.hp > 0) return base.Draw(spriteBatch);
             else return spriteBatch;
         }
     }

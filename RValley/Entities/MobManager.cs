@@ -76,17 +76,19 @@ namespace RValley
             return;
         }
 
-        public void ServerSideUpdate(List<Player> player, MapManager mapManager)
+        public void ServerSideUpdate(List<Player> player)
         {
             if (this.sprites == null) return;
             
             for (int i = 0; i < this.enemies.Count; i++)
             {   // here we Update all the mobs and let their AI move them.
-                this.enemies[i].Update(player, mapManager);
+                this.enemies[i].Update(player);
 
-                if (this.enemies[i].hp <= 0 && this.enemies[i].projectiles.Count == 0) this.enemies.RemoveAt(i);
+                if (this.enemies[i].hp <= 0 && this.enemies[i].projectiles != null && 
+                    this.enemies[i].projectiles.Count == 0) 
+                    this.enemies.RemoveAt(i);
             }
-            this.Spawn(player, mapManager);
+            this.Spawn(player);
         }
         public void ClientSideUpdate()
         {
@@ -94,19 +96,19 @@ namespace RValley
 
         }
 
-        private void Spawn(List<Player> player, MapManager mapManager) {
+        private void Spawn(List<Player> player) {
 
             if (this.projectileSprites == null) return;
 
             // here we spawn the enemies for now we do this manualy so we need to change this when we have rooms.
-            if (mapManager.backgroundSprite == null) return;
+            if (MapManager.backgroundSprite == null) return;
 
             if (this.enemies.Count < 20) 
             {
                 int x = this.rand.Next(0, 2);
                 //x = 1;
                 //int[] newPos = new int[2] {this.rand.Next(0, 1000), this.rand.Next(0, 800) };
-                int[] newPos = new int[2] {this.rand.Next(0, mapManager.backgroundSprite.Width), this.rand.Next(0, mapManager.backgroundSprite.Height) };
+                int[] newPos = new int[2] {this.rand.Next(0, MapManager.backgroundSprite.Width), this.rand.Next(0, MapManager.backgroundSprite.Height) };
 
                 switch (x) {    
                     case 0:
@@ -129,14 +131,14 @@ namespace RValley
             }
         }
 
-        public SpriteBatch Draw(SpriteBatch spriteBatch, MapManager mapManager, EnemyHealthBar enemyHealthBar) {
+        public SpriteBatch Draw(SpriteBatch spriteBatch, EnemyHealthBar enemyHealthBar) {
             // TODO: maybe add damage / hp / particles for the enemies.
 
-            spriteBatch = enemyHealthBar.Draw(spriteBatch, this.enemies, mapManager);
+            spriteBatch = enemyHealthBar.Draw(spriteBatch, this.enemies);
 
             for (int i = 0; i < this.enemies.Count; i++)
             {
-                spriteBatch = this.enemies[i].Draw(spriteBatch, mapManager);
+                spriteBatch = this.enemies[i].Draw(spriteBatch);
             }
             
             return spriteBatch; 

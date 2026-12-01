@@ -71,9 +71,9 @@ namespace RValley.Entities
             base.LoadContent(spriteSheets);
         }
 
-        public void Update(MapManager mapManager, List<Enemies.Enemies> enemies)
+        public void Update(List<Enemies.Enemies> enemies)
         {            
-            base.Update(mapManager);
+            base.Update();
 
             base.hitBox.X = base.position[0] + base.hitBoxOffset[0];
             base.hitBox.Y = base.position[1] + base.hitBoxOffset[1];
@@ -92,28 +92,28 @@ namespace RValley.Entities
         {
             // this for auto-attacks
         }
-        public override SpriteBatch Draw(SpriteBatch spriteBatch, MapManager mapManager) { 
+        public override SpriteBatch Draw(SpriteBatch spriteBatch) { 
 
-            this.item[0].Draw(spriteBatch, mapManager);
+            this.item[0].Draw(spriteBatch);
 
-            return base.Draw(spriteBatch, mapManager);
+            return base.Draw(spriteBatch);
         }
 
-        public void PrimaryAttack(List<Enemies.Enemies> enemies, int[] targetPos, MapManager mapManager)
+        public void PrimaryAttack(List<Enemies.Enemies> enemies, int[] targetPos)
         {
             // this for manual attacks.
 
-            targetPos = mapManager.calculateRealPositionEntity(targetPos);
+            targetPos = MapManager.calculateRealPositionEntity(targetPos);
             int[] temp = { base.hitBox.Center.X, base.hitBox.Center.Y };
-            this.item[0].PrimaryAttack(enemies, targetPos, mapManager, this.explosiveBallSprites, base.position);
+            this.item[0].PrimaryAttack(enemies, targetPos, this.explosiveBallSprites, base.position);
         }
 
-        public void AutoAttack(List<Enemies.Enemies> enemies, MapManager mapManager) {
+        public void AutoAttack(List<Enemies.Enemies> enemies) {
 
             this.autoAttackCounter++;
             if (this.autoAttackCounter > this.autoAttackCounterMax)
             {
-                this.item[0].AutoAttack(enemies, mapManager, this.FireBallSprites, base.position);
+                this.item[0].AutoAttack(enemies, this.FireBallSprites, base.position);
                 this.autoAttackCounter = 0;
             }
         }

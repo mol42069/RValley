@@ -28,12 +28,12 @@ namespace RValley.Items
 
         }
 
-        public override void PrimaryAttack(List<Enemies> enemies, int[] targetPosition, MapManager mapManager, Texture2D[] sprite, int[] playerPos)
+        public override void PrimaryAttack(List<Enemies> enemies, int[] targetPosition, Texture2D[] sprite, int[] playerPos)
         {
                 
         }
 
-        public override SpriteBatch Draw(SpriteBatch spriteBatch, MapManager mapManager)
+        public override SpriteBatch Draw(SpriteBatch spriteBatch)
         {
             return spriteBatch;
         }

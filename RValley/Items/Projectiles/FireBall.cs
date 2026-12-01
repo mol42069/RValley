@@ -76,7 +76,6 @@ namespace RValley.Items.Projectiles
                         base.aniCount = 0;
                         base.aniCountMax = base.expSourceRectangles.Length - 1;
                         enemies[i].TakeDamage(this.damage);
-                        
                         DmgNumberManager.AddNumber(enemies[i], this.damage, false);
                     }
                 }

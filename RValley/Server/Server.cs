@@ -20,7 +20,6 @@ namespace RValley.Server
         private Stopwatch sAStopwatch, stopwatch;
         private Thread networkingThread;
         public MobManager mobManager;
-        public MapManager mapManager;
         public ObjectManager objectManager;
         public List<Player> player;
         public long stillAliveTimerMax_ms, frameTime_ms;    // we use these to check if the client is still running.
@@ -35,7 +34,6 @@ namespace RValley.Server
             this.player.Add(new Player());
             this.mobManager = new MobManager();
             int[] startingmappos = new int[2] {-100, -100};
-            this.mapManager = new MapManager(startingmappos);
             this.stopwatch = new Stopwatch();
             this.sAStopwatch = new Stopwatch();
             this.objectManager = new ObjectManager(screenSize);
@@ -74,12 +72,12 @@ namespace RValley.Server
                 // BETWEEN THE LINES GOES THE GAME CODE:
                 // ----------------------------------------------------------------------------
 
-                this.mapManager.Update(this.player[0].position, this.screenSize); // here we manage the map position.
+                MapManager.Update(this.player[0].position, this.screenSize); // here we manage the map position.
                 for (int i = 0; i < this.player.Count; i++)
                 {
-                    this.player[i].drawPosition = this.mapManager.calculateDrawPositionEntity(this.player[i].position);
+                    this.player[i].drawPosition = MapManager.calculateDrawPositionEntity(this.player[i].position);
                 }
-                this.mobManager.ServerSideUpdate(this.player, this.mapManager); // here we update the mobs(basicly everything except Taking Damage)
+                this.mobManager.ServerSideUpdate(this.player); // here we update the mobs(basicly everything except Taking Damage)
                 
                 // ----------------------------------------------------------------------------
 

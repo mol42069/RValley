@@ -1,4 +1,5 @@
-﻿using Microsoft.Xna.Framework;
+﻿
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using RValley.Entities;
 using System;
@@ -9,82 +10,97 @@ using System.Threading.Tasks;
 
 namespace RValley.Maps
 {
-    public class MapManager
+    public static class MapManager
     {
+        public static Texture2D backgroundSprite;
+        private static Rectangle mapRectangle;
+        private static int[] position = new int[2];
 
-        public Texture2D backgroundSprite;
-        private Rectangle mapRectangle;
-        private int[] position;
-
-        public MapManager(int[] startingPos) {          // startingPos must be negative.
-            this.position = startingPos;
-            return;
+        public static void Initialize(int[] startingPos)
+        {
+            position = startingPos;
         }
 
-        public void Update(int[] playerPos , int[] screenSize) {
-            // we need to update where the rectangle is so the player is always in the middle of the screen.
-            this.CalcMapPosition(playerPos, screenSize);
+        public static void Update(int[] playerPos, int[] screenSize)
+        {
+            // Update where the rectangle is so the player is always in the middle of the screen.
+            CalcMapPosition(playerPos, screenSize);
 
-            // we need to update where the sprite(the background) Rectangle is drawn
-            this.mapRectangle.X = this.position[0];
-            this.mapRectangle.Y = this.position[1];
-            return;
+            // Update the position of the background sprite.
+            mapRectangle.X = position[0];
+            mapRectangle.Y = position[1];
         }
 
-        public void CalcMapPosition(int[] playerPos, int[] screenSize) {
-
-            // following Camera X-Axis:
-            if (playerPos[0] <= screenSize[0] / 2) 
+        public static void CalcMapPosition(int[] playerPos, int[] screenSize)
+        {
+            // Following Camera X-Axis:
+            if (playerPos[0] <= screenSize[0] / 2)
             {
-                this.position[0] = 0;
+                position[0] = 0;
             }
-            else if (playerPos[0] >= (this.backgroundSprite.Width * -1 + (screenSize[0] / 2)) * -1)
+            else if (playerPos[0] >= (backgroundSprite.Width * -1 + (screenSize[0] / 2)) * -1)
             {
-                this.position[0] = -(this.backgroundSprite.Width - screenSize[0]);
+                position[0] = -(backgroundSprite.Width - screenSize[0]);
             }
             else
             {
-                this.position[0] = (playerPos[0] - (screenSize[0] / 2)) * -1;
+                position[0] = (playerPos[0] - (screenSize[0] / 2)) * -1;
             }
 
-            // following Camera Y-Axis:
+            // Following Camera Y-Axis:
             if (playerPos[1] <= screenSize[1] / 2)
             {
-                this.position[1] = 0;
+                position[1] = 0;
             }
-            else if (playerPos[1] >= (this.backgroundSprite.Height * -1 + (screenSize[1] / 2)) * -1)
+            else if (playerPos[1] >= (backgroundSprite.Height * -1 + (screenSize[1] / 2)) * -1)
             {
-                this.position[1] = -(this.backgroundSprite.Height - screenSize[1]);
+                position[1] = -(backgroundSprite.Height - screenSize[1]);
             }
             else
             {
-                this.position[1] = (playerPos[1] - (screenSize[1] / 2)) * -1;
+                position[1] = (playerPos[1] - (screenSize[1] / 2)) * -1;
             }
         }
 
-        public void LoadContent(Texture2D backgroundSprite) { 
-            this.backgroundSprite = backgroundSprite;
-            this.mapRectangle = new Rectangle(this.position[0], this.position[1], this.backgroundSprite.Width, this.backgroundSprite.Height);
+        public static void LoadContent(Texture2D backgroundSprite)
+        {
+            MapManager.backgroundSprite = backgroundSprite;
+
+            mapRectangle = new Rectangle(
+                position[0],
+                position[1],
+                backgroundSprite.Width,
+                backgroundSprite.Height
+            );
         }
 
-        // whenever we update we want to send the positions of the entities here to get the pos at wich we want to draw them.
-        public int[] calculateDrawPositionEntity(int[] realPosition) { 
-            int[] drawPosition = new int[2] {realPosition[0] + this.position[0], realPosition[1] + this.position[1] };
+        // Calculate the screen position of an entity.
+        public static int[] calculateDrawPositionEntity(int[] realPosition)
+        {
+            int[] drawPosition = new int[2]
+            {
+                realPosition[0] + position[0],
+                realPosition[1] + position[1]
+            };
 
             return drawPosition;
         }
 
-        // whenever we update we want to send the positions of the entities here to get the pos at wich we want to draw them.
-        public int[] calculateRealPositionEntity(int[] drawPosition)
-        { 
-            int[] realPosition = new int[2] { drawPosition[0] - this.position[0], drawPosition[1] - this.position[1] };
+        // Calculate the real world position of an entity.
+        public static int[] calculateRealPositionEntity(int[] drawPosition)
+        {
+            int[] realPosition = new int[2]
+            {
+                drawPosition[0] - position[0],
+                drawPosition[1] - position[1]
+            };
 
             return realPosition;
         }
 
-        public SpriteBatch Draw(SpriteBatch spriteBatch)
+        public static SpriteBatch Draw(SpriteBatch spriteBatch)
         {
-            spriteBatch.Draw(this.backgroundSprite, this.mapRectangle, Color.White);
+            spriteBatch.Draw(backgroundSprite, mapRectangle, Color.White);
             return spriteBatch;
         }
     }

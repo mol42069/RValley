@@ -19,7 +19,6 @@ namespace RValley
         private Client.Client client;
         private Player player;
         private MobManager mobManager;
-        private MapManager mapManager;
         private Texture2D[][] playerSprites;
         public enums.GameState gameState;
         private int[] screenSize;
@@ -151,7 +150,7 @@ namespace RValley
             // here we load the maps (currently only one)
             {
                 Texture2D mapSprite = Content.Load<Texture2D>("Environment/Maps/grass");
-                this.server.mapManager.LoadContent(mapSprite);
+                MapManager.LoadContent(mapSprite);
             }
 
             // here we create an sprite-sheet array for all Heroes.

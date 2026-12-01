@@ -89,12 +89,12 @@ namespace RValley.Items
             }
         }
 
-        public override void PrimaryAttack(List<Enemies> enemies, int[] targetPosition, MapManager mapManager, Texture2D[] sprite, int[] playerPos)
+        public override void PrimaryAttack(List<Enemies> enemies, int[] targetPosition, Texture2D[] sprite, int[] playerPos)
         {
             this.projectiles.Add(new ExplosiveBall(base.damage, targetPosition, sprite, playerPos));
         }
 
-        public override void AutoAttack(List<Enemies> enemies, MapManager mapManager, Texture2D[] sprite, int[] playerPos)
+        public override void AutoAttack(List<Enemies> enemies, Texture2D[] sprite, int[] playerPos)
         {
             int distance = 100000000;
             int distPlayer = -1;
@@ -118,13 +118,13 @@ namespace RValley.Items
                 this.projectiles.Add(new FireBall(10, tempPos, sprite, playerPos));
             }
         }
-        public override SpriteBatch Draw(SpriteBatch spriteBatch, MapManager mapManager)
+        public override SpriteBatch Draw(SpriteBatch spriteBatch)
         {
             if (this.projectiles == null) return spriteBatch;
 
             for (int i = 0; i < this.projectiles.Count; i++)
             {
-                spriteBatch = this.projectiles[i].Draw(spriteBatch, mapManager);
+                spriteBatch = this.projectiles[i].Draw(spriteBatch);
             }
             return spriteBatch;
         }

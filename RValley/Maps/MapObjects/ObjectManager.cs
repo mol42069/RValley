@@ -45,11 +45,11 @@ namespace RValley.Maps.MapObjects
             this.SpawnObjects();
         }
 
-        public SpriteBatch Draw(SpriteBatch spriteBatch, MapManager mapManager) 
+        public SpriteBatch Draw(SpriteBatch spriteBatch) 
         { 
             for (int i = 0; i < this.objects.Count; i++)
             {
-                spriteBatch = this.objects[i].Draw(spriteBatch, mapManager);
+                spriteBatch = this.objects[i].Draw(spriteBatch);
             }
 
             return spriteBatch;
