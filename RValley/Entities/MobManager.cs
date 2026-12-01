@@ -104,7 +104,7 @@ namespace RValley
             if (this.enemies.Count < 20) 
             {
                 int x = this.rand.Next(0, 2);
-                x = 1;
+                //x = 1;
                 //int[] newPos = new int[2] {this.rand.Next(0, 1000), this.rand.Next(0, 800) };
                 int[] newPos = new int[2] {this.rand.Next(0, mapManager.backgroundSprite.Width), this.rand.Next(0, mapManager.backgroundSprite.Height) };
 
@@ -130,7 +130,6 @@ namespace RValley
         }
 
         public SpriteBatch Draw(SpriteBatch spriteBatch, MapManager mapManager, EnemyHealthBar enemyHealthBar) {
-
             // TODO: maybe add damage / hp / particles for the enemies.
 
             spriteBatch = enemyHealthBar.Draw(spriteBatch, this.enemies, mapManager);

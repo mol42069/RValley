@@ -241,7 +241,7 @@
 /processorParam:TextureFormat=Color
 /build:Environment/Maps/grass.png
 
-#begin Environment/Objects/06.png
+#begin Environment/Objects/stone.png
 /importer:TextureImporter
 /processor:TextureProcessor
 /processorParam:ColorKeyColor=255,0,255,255
@@ -251,7 +251,7 @@
 /processorParam:ResizeToPowerOfTwo=False
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
-/build:Environment/Objects/06.png;Environment/Objects/Stone.png
+/build:Environment/Objects/stone.png
 
 #begin Projectiles/Explosions.png
 /importer:TextureImporter
