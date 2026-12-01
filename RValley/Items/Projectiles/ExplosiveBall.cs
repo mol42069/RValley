@@ -6,6 +6,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using RValley.Client.UI;
 
 namespace RValley.Items.Projectiles
 {
@@ -71,6 +72,7 @@ namespace RValley.Items.Projectiles
                         if (this.range >= (Math.Abs(enemies[i].hitBox.Center.X - base.rectangle.Center.X) + Math.Abs(enemies[i].hitBox.Center.Y - base.rectangle.Center.Y)))
                         {
                             enemies[i].TakeDamage(this.damage);
+                            DmgNumberManager.AddNumber(enemies[i], this.damage, false);
                         }
 
                     }

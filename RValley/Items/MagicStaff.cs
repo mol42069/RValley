@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using RValley.Client.UI;
 
 namespace RValley.Items
 {
@@ -53,6 +54,7 @@ namespace RValley.Items
                         if (distance <= this.projectiles[i].range && this.projectiles[i].aniCount == 1)
                         {
                             enemies[j].TakeDamage(this.projectiles[i].damage);
+                            DmgNumberManager.AddNumber(enemies[j], this.projectiles[i].damage, false);
                         }
                     }
 

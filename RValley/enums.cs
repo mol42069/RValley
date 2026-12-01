@@ -57,5 +57,10 @@ namespace RValley
             MAX
         
         }
+
+        public enum Coords{
+            X,
+            Y
+        }
     }
 }

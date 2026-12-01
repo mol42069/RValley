@@ -6,6 +6,7 @@ using RValley.Entities;
 using RValley.Items.Projectiles;
 using RValley.Maps;
 using System.Threading;
+using RValley.Client.UI;
 
 namespace RValley
 {
@@ -254,6 +255,11 @@ namespace RValley
                     Content.Load<Texture2D>("Environment/Objects/stone")
                 };
                 this.server.objectManager.LoadContent(objectSprites);
+            }
+            
+            // load Damage Number Font
+            {
+                DmgNumberManager.Initialize(Content.Load<SpriteFont>("Fonts/DamageFont"));
             }
         }
 

@@ -9,6 +9,7 @@ using System.Drawing;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using RValley.Client.UI;
 
 namespace RValley.Items
 {
@@ -61,6 +62,8 @@ namespace RValley.Items
             for (int i = 0; i < targets.Count; i++)
             {
                 targets[i].TakeDamage(this.damage);
+                
+                DmgNumberManager.AddNumber(targets[i], this.damage, false);
             }
             targets.Clear();
 

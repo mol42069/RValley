@@ -8,6 +8,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using RValley.Client.UI;
 
 namespace RValley.Items.Projectiles
 {
@@ -75,6 +76,8 @@ namespace RValley.Items.Projectiles
                         base.aniCount = 0;
                         base.aniCountMax = base.expSourceRectangles.Length - 1;
                         enemies[i].TakeDamage(this.damage);
+                        
+                        DmgNumberManager.AddNumber(enemies[i], this.damage, false);
                     }
                 }
             }
