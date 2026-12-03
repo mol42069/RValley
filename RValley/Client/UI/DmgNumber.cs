@@ -73,7 +73,7 @@ public class DmgNumber
     {
         // Here the Numbers get drawn.
         
-        int[] drawPos = MapManager.calculateDrawPositionEntity(this.pos);
+        var drawPos = MapManager.calculateDrawPositionEntity(this.pos);
         
         spriteBatch.DrawString(
             font,

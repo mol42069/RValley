@@ -25,7 +25,8 @@ namespace RValley.Items.Projectiles
         protected Texture2D sprite, explosionSprites;
         protected Rectangle[] rectangles, expSourceRectangles;
         public Rectangle rectangle, drawRectangle;
-        protected bool exploding;                                               // also used for making the projectile stop moveing
+        protected bool exploding;                                     // also used for making the projectile stop moving
+        protected double critChance, critBonus;
 
         public Projectile()
         {
@@ -62,18 +63,21 @@ namespace RValley.Items.Projectiles
             {
                 distx *= -1;
             }
+            
             int disty = this.position[1] - this.targetPos[1];
             
             if (disty < 0)
             {
                 disty *= -1;
             }
+            
             int distance = distx + disty;
 
             if (distance <= this.range - this.range/2)
             {
                 this.exploding = true;
             }
+            
             this.getStaticMovement();
 
             this.position[0] += (int)(this.staticMovement[0] * (float)this.speed);

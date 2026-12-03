@@ -17,6 +17,7 @@ namespace RValley.Server
         public long stillAliveTimerMax_ms, frameTime_ms;    // we use these to check if the client is still running.
         public int tickrate;
         public int[] screenSize;
+        
         public Server(int[] screenSize) 
         {
             this.screenSize = screenSize;

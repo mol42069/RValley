@@ -13,6 +13,18 @@
 
 #---------------------------------- Content ---------------------------------#
 
+#begin Entities/Enemies/Goblin/TNT/ExplodingSkull.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Entities/Enemies/Goblin/TNT/ExplodingSkull.png
+
 #begin Entities/Enemies/Goblin/TNT/Idle-Sheet_L.png
 /importer:TextureImporter
 /processor:TextureProcessor
@@ -85,6 +97,18 @@
 /processorParam:TextureFormat=Color
 /build:Entities/Enemies/Goblin/TNT/Run-Sheet.png
 
+#begin Entities/Enemies/Goblin/Torch/ExplodingSkull.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Entities/Enemies/Goblin/Torch/ExplodingSkull.png
+
 #begin Entities/Enemies/Goblin/Torch/Idle-Sheet_L.png
 /importer:TextureImporter
 /processor:TextureProcessor
@@ -156,6 +180,18 @@
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
 /build:Entities/Enemies/Goblin/Torch/Run-Sheet.png
+
+#begin Entities/Friendlies/Knight/ExplodingSkull.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Entities/Friendlies/Knight/ExplodingSkull.png
 
 #begin Entities/Friendlies/Knight/Idle-Sheet.png
 /importer:TextureImporter

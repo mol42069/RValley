@@ -11,7 +11,6 @@ using System.Threading.Tasks;
 
 namespace RValley.Entities
 {
-
 // WE WANT TO DO EVERYTHING (WHAT WE DO IN CHILDREN) WE CAN IN THIS CLASS:
     public class Entities
     {
@@ -19,7 +18,8 @@ namespace RValley.Entities
         public float []lastMovement;
         public float spriteScale;
         protected int spriteSize;
-        public Rectangle hitBox;   // if we decide to add headshots or other stuff we might want to add this here... or save those somewhere else.
+        public Rectangle hitBox;   // if we decide to add headshots or other stuff we might want to add this here... or
+                                   // save those somewhere else.
         public Rectangle drawBox;
         public Texture2D[] spriteSheets;
         public Texture2D[][] projectileSprites;
@@ -28,18 +28,24 @@ namespace RValley.Entities
         protected long[] aniTimerMax;
         public enums.EntityState entityState;
         protected Stopwatch animationTimer;
-        public bool direction, spriteRotation;               // true = left | false = right
+        public bool direction, spriteRotation;              // true = left | false = right
         public int[] hitBoxOffset;                          // hitBoxOffset is to size and place the hitboxes correctly.
-        public bool primaryAttackActive, primaryAttackFinished;
+        public bool primaryAttackActive, primaryAttackFinished, alive;
         public int primaryAttackAnimationCount, primaryAttackAnimationCountMax;
 
-        public Entities() {
-
+        public Entities()
+        {
+            this.alive = true;
         }
 
-        public virtual void Update() 
+        public virtual void Update()
         {
-            if (this.lastMovement != null)
+            if (this.hp <= 0)
+            {
+                this.alive = false;
+            }
+            
+            if (this.lastMovement != null && this.alive)
             {
                 // HERE WE ENFORCE THE MAPLIMIT
                 if (this.hitBox.X < 0)
@@ -85,8 +91,6 @@ namespace RValley.Entities
                     return;
                 }
 
-
-
                 if (this.lastMovement[0] < 0)
                 {
                     // this.aniCount = 0;
@@ -120,7 +124,8 @@ namespace RValley.Entities
 
                 // here we update the entity state as well as switch the aniCount Max so we dont go IndexOutOfBounds.
 
-                if (this.lastMovement[0] == 0 && this.lastMovement[1] == 0 && !(this.entityState == enums.EntityState.IDLE_R || this.entityState == enums.EntityState.IDLE_L))
+                if (this.lastMovement[0] == 0 && this.lastMovement[1] == 0 && 
+                    !(this.entityState == enums.EntityState.IDLE_R || this.entityState == enums.EntityState.IDLE_L))
                 {
                     if (this.direction)
                     {
@@ -135,9 +140,11 @@ namespace RValley.Entities
                         this.aniCount = 0;
                     }
                 }
-                else if (!(this.entityState == enums.EntityState.RUN_R || this.entityState == enums.EntityState.RUN_L) && (this.lastMovement[0] != 0 || this.lastMovement[1] != 0))
+                else if (!(this.entityState == enums.EntityState.RUN_R || this.entityState == enums.EntityState.RUN_L)&& 
+                         (this.lastMovement[0] != 0 || this.lastMovement[1] != 0))
                 {
-                    //  Here we check if we are not already in the right state and if we are actually moving, if so we switch the state and set the correct aniCountMax.
+                    //  Here we check if we are not already in the right state and if we are actually moving, if so we
+                    // switch the state and set the correct aniCountMax.
                     if (this.direction)
                     {
                         this.entityState = enums.EntityState.RUN_L;
@@ -156,7 +163,8 @@ namespace RValley.Entities
         public virtual SpriteBatch Draw(SpriteBatch spriteBatch){
             try
             {
-                spriteBatch.Draw(this.spriteSheets[(int)this.entityState], this.drawBox, this.sourceRectangle[(int)this.entityState][this.aniCount], Color.White);
+                spriteBatch.Draw(this.spriteSheets[(int)this.entityState], this.drawBox, 
+                                 this.sourceRectangle[(int)this.entityState][this.aniCount], Color.White);
                 
                 /*
                 Texture2D _texture;
@@ -226,17 +234,24 @@ namespace RValley.Entities
             this.sourceRectangle = sourceRectangle;
             this.spriteSize = (int)(this.spriteSheets[0].Height * this.spriteScale);
 
-            this.hitBoxOffset = new int[2] { (int)(56 * this.spriteScale), (int)((this.spriteSize / 2) * this.spriteScale) };
+            this.hitBoxOffset = new int[2]
+            {
+                (int)(56 * this.spriteScale), 
+                (int)((this.spriteSize / 2) * this.spriteScale)
+            };
             
-            this.hitBox = new Rectangle(this.position[0] + this.hitBoxOffset[0], this.position[1] + this.hitBoxOffset[1], this.spriteSize - this.hitBoxOffset[0] * 2, this.spriteSize - this.hitBoxOffset[1]);
-
+            this.hitBox = new Rectangle(this.position[0] + this.hitBoxOffset[0], 
+                                        this.position[1] + this.hitBoxOffset[1], 
+                                        this.spriteSize - this.hitBoxOffset[0] * 2, 
+                                        this.spriteSize - this.hitBoxOffset[1]);
            
             this.hitBox.Width = (int)((this.spriteSize - this.hitBoxOffset[0] * 2) * this.spriteScale);
             this.hitBox.Height = (int)(this.spriteSize * this.spriteScale - this.hitBoxOffset[1]);
 
 
-            this.drawBox = new Rectangle(this.position[0], this.position[1], (int)(this.spriteSize * this.spriteScale), (int)(this.spriteSize * this.spriteScale));
-
+            this.drawBox = new Rectangle(this.position[0], this.position[1], 
+                                        (int)(this.spriteSize * this.spriteScale), 
+                                        (int)(this.spriteSize * this.spriteScale));
         }
 
         public void LoadContent(Texture2D[] spriteSheets) {
@@ -249,22 +264,33 @@ namespace RValley.Entities
             this.projectileSprites = spriteSheets;
         }
 
-
         private void CreatesourceRectangles() 
         {
             this.sourceRectangle = new Rectangle[this.spriteSheets.Length][];
-            for (int i = 0; i < this.spriteSheets.Length; i++) 
+            
+            for (int i = 0; i < this.spriteSheets.Length; i++)
             {
-                this.spriteSize = this.spriteSheets[i].Height;
+                try
+                {
+                    this.spriteSize = this.spriteSheets[i].Height;
+                }
+                catch (Exception e)
+                {
+                    Utils.Print($"spriteSheets[{i}] is NULL!");
+                }
+
                 this.sourceRectangle[i] = new Rectangle[(this.spriteSheets[i].Width / this.spriteSize)];
 
                 for (int j = 0; j < this.sourceRectangle[i].Length; j++) 
                 {
-                    this.sourceRectangle[i][j] = new Rectangle(j * this.spriteSize, 0, spriteSize, spriteSize);                
+                    this.sourceRectangle[i][j] = new Rectangle(j * this.spriteSize, 0, spriteSize, 
+                                                               spriteSize);                
                 }
             }
             // so we know where to Draw the sprite:
-            this.drawBox = new Rectangle(this.position[0], this.position[1], (int)(this.spriteSize * this.spriteScale), (int)(this.spriteSize * this.spriteScale));
+            this.drawBox = new Rectangle(this.position[0], this.position[1], 
+                                         (int)(this.spriteSize * this.spriteScale), 
+                                         (int)(this.spriteSize * this.spriteScale));
         }
 
         public void Animation() {
@@ -300,7 +326,6 @@ namespace RValley.Entities
                         }
                     }
                 }
-                
             }        
         }
 
@@ -309,7 +334,6 @@ namespace RValley.Entities
         }
 
         private void PrimaryAttackAnimation(Texture2D attackSprite) {
-
 
         }
 

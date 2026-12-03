@@ -27,12 +27,12 @@ namespace RValley.Items.Projectiles
             base.exploding = false;
             base.range = 20;
             base.speed = 20;
+            base.critChance = 0.5;
+            base.critBonus = 1.5;
             base.getStaticMovement();
             base.rectangle = new Microsoft.Xna.Framework.Rectangle(base.position[0], base.position[1], base.sprite.Height, base.sprite.Height);
-
             base.animationTimer = new Stopwatch();
             base.animationTimer.Start();
-
         }
 
         public override bool Update(List<Enemies> enemies)          // return true if the projectile is to be deleted
@@ -48,6 +48,7 @@ namespace RValley.Items.Projectiles
                 base.rectangle.Y = base.position[1];
 
                 int distx = base.rectangle.Center.X - base.targetPos[0];
+                
                 if (distx < 0)
                 {
                     distx *= -1;
@@ -58,6 +59,7 @@ namespace RValley.Items.Projectiles
                 {
                     disty *= -1;
                 }
+                
                 int distance = distx + disty;
 
                 if ((distance <= (int)(base.range / 10)))
@@ -75,8 +77,11 @@ namespace RValley.Items.Projectiles
                         base.exploding = true;
                         base.aniCount = 0;
                         base.aniCountMax = base.expSourceRectangles.Length - 1;
-                        enemies[i].TakeDamage(this.damage);
-                        DmgNumberManager.AddNumber(enemies[i], this.damage, false);
+
+                        int damage = Utils.CalcDamage(base.damage, base.critChance, base.critBonus);
+                        
+                        enemies[i].TakeDamage(damage);
+                        DmgNumberManager.AddNumber(enemies[i], damage, (base.damage != damage));
                     }
                 }
             }

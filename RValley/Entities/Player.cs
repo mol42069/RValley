@@ -36,7 +36,7 @@ namespace RValley.Entities
             base.speed = 20;
             base.hpMax = 100;
             base.hp = base.hpMax;
-            base.spriteScale = 1;
+            base.spriteScale = 2;
 
             base.position = new int[2] {200, 200};
             base.drawPosition = base.position;            
@@ -62,6 +62,7 @@ namespace RValley.Entities
 
             this.item = new List<Item>();    // we want this to be an List in case we want the player to have multiple weapons.
             this.item.Add( new MagicStaffFire());
+            //this.item.Add( new Sword());
         }
         public void LoadContent(Texture2D[] spriteSheets, Texture2D[] uiHBElements, Texture2D[] ProjectileSprites, Texture2D[] explosiveBallSprite)
         {

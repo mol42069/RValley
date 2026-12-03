@@ -32,8 +32,6 @@ public static class DmgNumberManager
         finalOffset[0] = EntOffset[0] + Rnd.Next(0, OffsetRndMax[0]);
         finalOffset[1] = EntOffset[1] + Rnd.Next(0, OffsetRndMax[1]);
         
-        Debug.WriteLine("ADD DAMAGE NUMBER");
-        
         Numbers.Add(new DmgNumber(
             finalOffset,
             damage,

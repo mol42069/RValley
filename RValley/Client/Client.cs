@@ -1,18 +1,9 @@
 ﻿using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using RValley.Client.UI;
-using RValley.Entities;
 using RValley.Maps;
-using RValley.Server;
-using System;
-using System.Collections.Generic;
-using System.Data;
 using System.Diagnostics;
-using System.Linq;
-using System.Net.Mail;
-using System.Text;
 using System.Threading;
-using System.Threading.Tasks;
 
 namespace RValley.Client
 {
@@ -124,8 +115,7 @@ namespace RValley.Client
         }
 
         public void KeyHandler() {
-            // here we send the KeyStrokes and we 
-            // we poll the keyboard.
+            // here we send the KeyStrokes and we poll the keyboard.
             this.move = new float[2] {0, 0};
             this.stopwatch.Start();
             while (this.running)
@@ -187,10 +177,6 @@ namespace RValley.Client
                     
                 }
             }
-            /*var mouseState = Mouse.GetState();
-            if (this.clicked)
-                this.player.sAttackTrigger = true;
-            */
         }
     
         public SpriteBatch Draw(SpriteBatch spriteBatch, EnemyHealthBar enemyHealthBar) {

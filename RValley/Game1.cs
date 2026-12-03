@@ -1,4 +1,5 @@
-﻿using Microsoft.Xna.Framework;
+﻿using System;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using RValley.Client.UI;
@@ -32,6 +33,8 @@ namespace RValley
         protected override void Initialize()
         {
             // TODO: Add your initialization logic here
+            Utils.StartCoutLoop();
+            
             this.screenSize = new int[2] {1800, 1000};
 
             this._graphics.PreferredBackBufferWidth = this.screenSize[0];
@@ -132,6 +135,10 @@ namespace RValley
                                         case (int)enums.EntityState.PATTACK_L:
                                             mobSprites[i][n][j] = Content.Load<Texture2D>(contentTypePath + "Primary-Attack_L");
                                             break;
+                                        
+                                        case (int)enums.EntityState.DEAD:
+                                            mobSprites[i][n][j] = Content.Load<Texture2D>(contentTypePath + "ExplodingSkull");
+                                            break;
 
                                         default:
                                             break;
@@ -200,6 +207,10 @@ namespace RValley
                             case (int)enums.EntityState.PATTACK_L:
                                 this.playerSprites[i][j] = Content.Load<Texture2D>(contentPath + "PrimaryAttack_L");
                                 break;
+                                        
+                            case (int)enums.EntityState.DEAD:
+                                this.playerSprites[i][j] = Content.Load<Texture2D>(contentPath + "ExplodingSkull");
+                                break;
 
                             default:
                                     break;
@@ -265,6 +276,8 @@ namespace RValley
             if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || Keyboard.GetState().IsKeyDown(Keys.Escape))
             {
                 this.server.running = false;
+                Utils.Running = false;
+                
                 Exit();
             }
 

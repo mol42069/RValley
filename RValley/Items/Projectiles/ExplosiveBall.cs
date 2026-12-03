@@ -27,10 +27,10 @@ namespace RValley.Items.Projectiles
             base.speed = 20;
             base.getStaticMovement();
             base.rectangle = new Microsoft.Xna.Framework.Rectangle(base.position[0], base.position[1], base.sprite.Height, base.sprite.Height);
-
+            base.critChance = 0.5;
+            base.critBonus = 1.5;
             base.animationTimer = new Stopwatch();
             base.animationTimer.Start();
-
         }
 
         public override bool Update(List<Enemies> enemies)          // return true if the projectile is to be deleted
@@ -68,13 +68,13 @@ namespace RValley.Items.Projectiles
                 if (base.exploding) {
                     for (int i = 0; i < enemies.Count; i++)
                     {       // HERE WE MAKE THE FIREBALL EXPLODE WHEN ITS CLOSE TO AN ENEMY.
-
                         if (this.range >= (Math.Abs(enemies[i].hitBox.Center.X - base.rectangle.Center.X) + Math.Abs(enemies[i].hitBox.Center.Y - base.rectangle.Center.Y)))
                         {
-                            enemies[i].TakeDamage(this.damage);
-                            DmgNumberManager.AddNumber(enemies[i], this.damage, false);
+                            int damage = Utils.CalcDamage(base.damage, base.critChance, base.critBonus);
+                        
+                            enemies[i].TakeDamage(damage);
+                            DmgNumberManager.AddNumber(enemies[i], damage, (base.damage != damage));
                         }
-
                     }
                 }
             }
@@ -87,7 +87,7 @@ namespace RValley.Items.Projectiles
 
                     base.rectangle.Width = base.explosionSprites.Height * 4;
                     base.rectangle.Height = base.explosionSprites.Height * 4;
-                }      
+                }
             }
             return base.Animation();
         }

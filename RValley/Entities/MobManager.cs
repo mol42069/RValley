@@ -14,8 +14,9 @@ namespace RValley
     internal static class MobManager
     {
         public static List<Enemies> enemies = new List<Enemies>();
+        public static List<DeadEntity> dead = new List<DeadEntity>();
 
-        private static Texture2D[][][] sprites;
+        private static Texture2D[][][] sprites;     // [Type of enemy][SubEnemyType][]
         private static Texture2D[][] projectileSprites;
         private static Rectangle[][][][] sourceRectangle;
         private static Random rand = new Random();
@@ -65,15 +66,23 @@ namespace RValley
         public static void ServerSideUpdate(List<Player> player)
         {
             if (sprites == null) return;
+            
+            // Dead enemy List removal
+            for (int i = dead.Count - 1; i >= 0; i--)
+            {
+                if (dead[i].Update())
+                {
+                    dead.RemoveAt(i);
+                }
+            }
 
             for (int i = enemies.Count - 1; i >= 0; i--)
             {
                 enemies[i].Update(player);
 
-                if (enemies[i].hp <= 0 &&
-                    enemies[i].projectiles != null &&
-                    enemies[i].projectiles.Count == 0)
+                if (enemies[i].hp <= 0)
                 {
+                    dead.Add(new DeadEntity(enemies[i]));
                     enemies.RemoveAt(i);
                 }
             }
@@ -90,7 +99,7 @@ namespace RValley
         {
             if (projectileSprites == null) return;
             if (MapManager.backgroundSprite == null) return;
-
+            
             if (enemies.Count < 20)
             {
                 int x = rand.Next(0, 2);
@@ -144,6 +153,11 @@ namespace RValley
         public static SpriteBatch Draw(SpriteBatch spriteBatch, EnemyHealthBar enemyHealthBar)
         {
             spriteBatch = enemyHealthBar.Draw(spriteBatch, enemies);
+
+            for (int i = 0; i < dead.Count; i++)
+            {
+                spriteBatch = dead[i].Draw(spriteBatch);
+            }
 
             for (int i = 0; i < enemies.Count; i++)
             {
