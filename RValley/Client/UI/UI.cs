@@ -13,7 +13,7 @@ namespace RValley.Client.UI
         }
 
         public SpriteBatch Draw(SpriteBatch spriteBatch, Player player)
-        {           // since we are basicly not doing anything in update we
+        {           // since we are basically not doing anything in update we
                     // probably just want to update the UI in this draw function.
 
             spriteBatch = this.healthBar.Draw(spriteBatch, player);
