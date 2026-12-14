@@ -41,7 +41,8 @@ namespace RValley
             PATTACK_R,
             PATTACK_L,
             DEAD,
-            MAX = 3,
+            DEAD2,
+            MAX = 4,
             MAXA = 7
         }
         public enum GameState

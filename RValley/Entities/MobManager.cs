@@ -82,8 +82,9 @@ namespace RValley
 
                 if (enemies[i].hp <= 0)
                 {
-                    dead.Add(new DeadEntity(enemies[i]));
-                    enemies.RemoveAt(i);
+                    Entities.Entities tempEnt = enemies[i];
+                    enemies.Remove(enemies[i]);
+                    dead.Add(new DeadEntity(tempEnt));
                 }
             }
 
@@ -152,12 +153,13 @@ namespace RValley
 
         public static SpriteBatch Draw(SpriteBatch spriteBatch, EnemyHealthBar enemyHealthBar)
         {
-            spriteBatch = enemyHealthBar.Draw(spriteBatch, enemies);
 
             for (int i = 0; i < dead.Count; i++)
             {
                 spriteBatch = dead[i].Draw(spriteBatch);
             }
+            
+            spriteBatch = enemyHealthBar.Draw(spriteBatch, enemies);
 
             for (int i = 0; i < enemies.Count; i++)
             {

@@ -1,31 +1,51 @@
-using System.Data;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using RValley.Maps;
 
 namespace RValley.Entities;
 
 public class DeadEntity
 {
-    private Entities entity;
+    private readonly Entities entity;
 
     public DeadEntity(Entities entity)
     {
         this.entity = entity;
-        this.entity.aniCount = 0;
-        this.entity.entityState = enums.EntityState.DEAD;
-    }
 
+        // Prepare Entity
+        this.entity.aniCount = 0;
+        this.entity.spriteScale = 1;
+        this.entity.LoadContent(this.entity.spriteSheets, this.entity.sourceRectangle);
+        this.entity.entityState = enums.EntityState.DEAD;
+        this.entity.aniCountMax = this.entity.sourceRectangle[(int)this.entity.entityState].Length;
+    }
 
     public bool Update()
     {
-        // true = delete this
-        // false = keep this
-        this.entity.aniCount ++;
-        if (this.entity.aniCount == this.entity.aniCountMax) return true;
-        return false;
+        UpdateDrawPosition();
+        entity.Animation();
+
+        // Delete only after the last frame has finished displaying
+        return entity.aniCount >= entity.aniCountMax - 1;
     }
-    
+    private void UpdateDrawPosition()
+    {
+        // Update the draw Positions
+        entity.drawPosition = MapManager.calculateDrawPositionEntity(entity.position);
+        entity.drawBox.X = entity.drawPosition[0];
+        entity.drawBox.Y = entity.drawPosition[1];
+    }
+
     public SpriteBatch Draw(SpriteBatch spriteBatch)
     {
-        return entity.Draw(spriteBatch);
+        // Now we only need to draw the death sprites.
+        spriteBatch.Draw(
+            entity.spriteSheets[(int)enums.EntityState.DEAD],
+            entity.drawBox,
+            entity.sourceRectangle[(int)enums.EntityState.DEAD][entity.aniCount],
+            Color.White
+        );
+
+        return spriteBatch;
     }
 }

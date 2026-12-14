@@ -23,7 +23,7 @@ namespace RValley.Entities
         public Rectangle drawBox;
         public Texture2D[] spriteSheets;
         public Texture2D[][] projectileSprites;
-        protected Rectangle[][] sourceRectangle;
+        public Rectangle[][] sourceRectangle;
         public int aniCountMax, aniCount, speed, hp, hpMax, reach;   // animation variables etc
         protected long[] aniTimerMax;
         public enums.EntityState entityState;
@@ -174,9 +174,9 @@ namespace RValley.Entities
                 */
 
             }
-            catch 
+            catch (Exception e)
             {
-            
+                Utils.Print(e.Message);
             }
             return spriteBatch;
         }
@@ -205,7 +205,7 @@ namespace RValley.Entities
             this.hitBox.X = this.position[0] + this.hitBoxOffset[0];
             this.hitBox.Y = this.position[1] + this.hitBoxOffset[1];
 
-            // here we check that the entity wont move out of bounds_
+            // here we check that the entity won't move out of bounds
             // X-Axis:
             if (this.hitBox.X < 0)
             {
@@ -256,7 +256,7 @@ namespace RValley.Entities
 
         public void LoadContent(Texture2D[] spriteSheets) {
             this.spriteSheets = spriteSheets;
-            this.CreatesourceRectangles();
+            this.CreateSourceRectangles();
         }
 
         public void LoadProjectileContent(Texture2D[][] spriteSheets)
@@ -264,7 +264,7 @@ namespace RValley.Entities
             this.projectileSprites = spriteSheets;
         }
 
-        private void CreatesourceRectangles() 
+        private void CreateSourceRectangles() 
         {
             this.sourceRectangle = new Rectangle[this.spriteSheets.Length][];
             
@@ -281,7 +281,7 @@ namespace RValley.Entities
 
                 this.sourceRectangle[i] = new Rectangle[(this.spriteSheets[i].Width / this.spriteSize)];
 
-                for (int j = 0; j < this.sourceRectangle[i].Length; j++) 
+                for (var j = 0; j < this.sourceRectangle[i].Length; j++) 
                 {
                     this.sourceRectangle[i][j] = new Rectangle(j * this.spriteSize, 0, spriteSize, 
                                                                spriteSize);                
@@ -295,7 +295,6 @@ namespace RValley.Entities
 
         public void Animation() {
             if (this.animationTimer.ElapsedMilliseconds >= this.aniTimerMax[(int)decimal.Round(((int)this.entityState / 2), 0)]) {
-                
                 this.animationTimer.Stop();
                 this.animationTimer.Reset();
                 this.animationTimer.Start();
@@ -312,6 +311,10 @@ namespace RValley.Entities
                             this.primaryAttackActive = false;
                         }
                     }
+                }
+                else if (this.entityState == enums.EntityState.DEAD)
+                {
+                    this.aniCount++;
                 }
                 else 
                 {

@@ -1,4 +1,3 @@
-using System;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework;
 using RValley.Maps;
@@ -7,7 +6,7 @@ namespace RValley.Client.UI;
 
 public class DmgNumber
 {
-    private int[] pos;
+    private readonly int[] pos;
     private readonly int[] offset, startPos;
     private int[][] movement;
     private static readonly int[] WanderingSpeed = { 1, -2 };
@@ -15,14 +14,12 @@ public class DmgNumber
     private const int MaxAniCounter = 100;
     private readonly int number;
     private readonly Color color;
-    private readonly Entities.Entities entity;
 
     public DmgNumber(int[] offset, int number,  Color color, Entities.Entities entity) {
         // add the offset so we don't paint the DmgNumber on top of the sprite.
         this.offset = offset;
         this.number =  number;
         this.color = color;
-        this.entity = entity;
         this.startPos = new int[2]
                         {
                             entity.hitBox.Center.X + offset[(int)enums.Coords.X],

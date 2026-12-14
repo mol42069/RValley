@@ -56,7 +56,7 @@ namespace RValley.Entities
             base.animationTimer.Start();
             base.aniCount = 0;
             base.aniCountMax = 0;
-            base.aniTimerMax = new long[(int)enums.EntityState.MAX] {50, 50, 50}; // 0 = RUN | 1 = IDLE | 2 = DEATH | (see enums.EntityState)
+            base.aniTimerMax = new long[(int)enums.EntityState.MAX] {50, 50, 50, 500}; // 0 = RUN | 1 = IDLE | 2 = DEATH | (see enums.EntityState)
             base.lastMovement = new float[2] {0, 0};
             this.direction = false;
 
