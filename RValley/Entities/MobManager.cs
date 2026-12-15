@@ -115,7 +115,7 @@ namespace RValley
                     _enemies.Add(new Zombie(newPos,new int[] { rand.Next(-50, 50), rand.Next(-50, 50) },
                                             rand.Next(0, 4)));
 
-                    _enemies[-1].LoadContent(
+                    _enemies[^1].LoadContent(
                         sprites[(int)enums.EnemyType.GOBLIN][(int)enums.GoblinClass.TORCH],
                         sourceRectangle[(int)enums.EnemyType.GOBLIN][(int)enums.GoblinClass.TORCH]);
                     break;
@@ -137,7 +137,7 @@ namespace RValley
                                          new int[] { rand.Next(-50, 50), rand.Next(-50, 50) },
                                          rand.Next(0, 4)));
 
-                    _enemies[-1].LoadContent(
+                    _enemies[^1].LoadContent(
                         sprites[(int)enums.EnemyType.GOBLIN][(int)enums.GoblinClass.TNT],
                         sourceRectangle[(int)enums.EnemyType.GOBLIN][(int)enums.GoblinClass.TNT]);
                     break;
