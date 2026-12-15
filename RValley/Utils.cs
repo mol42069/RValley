@@ -34,9 +34,9 @@ public static class Utils
 
     public static int CalcDamage(int baseDamage, double critChance, double critBonus)
     {
-        int damage = baseDamage;
+        var damage = baseDamage;
         
-        Random random = new Random();
+        var random = new Random();
         
         if (random.Next(100) < (critChance * 100))
         {

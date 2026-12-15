@@ -40,7 +40,7 @@ namespace RValley.Client.UI
                     enemy[i].hitBox.Y - 10
                 };
 
-                tempbr = MapManager.calculateDrawPositionEntity(tempbr);
+                tempbr = MapManager.CalculateDrawPositionEntity(tempbr);
 
                 this.baseRectangle.X = tempbr[0];
                 this.baseRectangle.Y = tempbr[1];

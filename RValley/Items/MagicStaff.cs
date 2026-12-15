@@ -34,7 +34,9 @@ namespace RValley.Items
 
             for (int i = 0; i < projectiles.Count; i++)
             {
-                if (this.projectiles[i].Update(enemies)) // projectiles. update returns true if the fireball explodes. so we then have to calculate who gets damaged thats what we do here.
+                // projectiles. update returns true if the fireball explodes. so we then have to calculate who gets
+                // damaged that's what we do here.
+                if (this.projectiles[i].Update(enemies)) 
                 {
                     for (int j = 0; j < enemies.Count; j++)
                     {

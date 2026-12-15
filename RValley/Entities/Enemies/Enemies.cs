@@ -3,164 +3,99 @@ using RValley.Items.Projectiles;
 using RValley.Maps;
 using System;
 using System.Collections.Generic;
-using System.Data;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace RValley.Entities.Enemies
 {
     public class Enemies : Entities
     {
         protected Player target;
-        public int distance, damage;
-        public int[] targetOffset;
+        public int distance;
+        protected int damage;
+        protected int[] targetOffset;
         protected bool alreadyAttacked;
 
-        public List<Projectile> projectiles;
+        protected List<Projectile> projectiles;
 
-        public Enemies() {
+        protected Enemies() {
         }
 
         public virtual void Update(List<Player> player) 
         {
-            if (this.projectiles != null) {
-                for (int i = 0; i < this.projectiles.Count; i++)
-                {
-                    this.projectiles[i].Update();
-                }
-            }
+            if (projectiles != null) 
+                foreach (var p in projectiles) p.Update();
 
-            if (MapManager.backgroundSprite != null)
+            if (MapManager.BackgroundSprite == null) return;
+            
+            hitBox.X = position[0] + hitBoxOffset[0];
+            hitBox.Y = position[1] + hitBoxOffset[1];
+
+            if (target != null)
             {
-                base.hitBox.X = base.position[0] + base.hitBoxOffset[0];
-                base.hitBox.Y = base.position[1] + base.hitBoxOffset[1];
-
-                if (this.target != null)
-                {
-                    int distx = ((this.target.hitBox.Center.X + this.targetOffset[0]) - base.hitBox.Center.X);
-                    if (distx < 0) distx *= -1;
-
-                    int disty = ((this.target.hitBox.Center.Y + this.targetOffset[1]) - base.hitBox.Center.Y);
-                    if (disty < 0) disty *= -1;
-
-                    this.distance = distx + disty;
-                }
-
-                if (this.distance < base.reach)
-                {
-                    // here we will do the attacks.
-                    base.lastMovement[0] = 0;
-                    base.lastMovement[1] = 0;
-                    base.drawPosition = MapManager.calculateDrawPositionEntity(this.position);
-                    base.drawBox.X = base.drawPosition[0];
-                    base.drawBox.Y = base.drawPosition[1];
-                    this.PrimaryAttack(player[0]);
-
-                }
-                else
-                {
-
-                    base.Movement(this.AI(player));
-
-                    base.drawBox.X = base.drawPosition[0];
-                    base.drawBox.Y = base.drawPosition[1];
-                }
-                base.drawPosition = MapManager.calculateDrawPositionEntity(base.position);
-                base.Update();
+                distance = Math.Abs(target.hitBox.Center.X + targetOffset[0] - hitBox.Center.X) +
+                           Math.Abs(target.hitBox.Center.Y + targetOffset[1] - hitBox.Center.Y);
             }
+
+            if (distance < reach)
+            {
+                // here we will do the attacks.
+                lastMovement[0] = 0;
+                lastMovement[1] = 0;
+                drawPosition = MapManager.CalculateDrawPositionEntity(position);
+                drawBox.X = drawPosition[0];
+                drawBox.Y = drawPosition[1];
+                PrimaryAttack(player[0]);
+            }
+            else
+            {
+                base.Movement(AIControll(player));
+
+                drawBox.X = drawPosition[0];
+                drawBox.Y = drawPosition[1];
+            }
+            drawPosition = MapManager.CalculateDrawPositionEntity(position);
+            base.Update();
+            
         }
 
-        public virtual float[] AI(List<Player> player)
+        protected float[] AIControll(List<Player> player)
         {
             // here we want to add the most basic ai which we might use multiple times. We want to call this in Update.
-            // we just walk straight to the Player.
+            // we just walk straight to the Players.
 
-            if (this.target == null)
+            if (target != null || player.Count <= 0) return new[] { 0f, 0f };
+            
+            target = player[0];
+
+            var dist = Math.Abs(target.hitBox.Center.X - hitBox.Center.X) +
+                Math.Abs(target.hitBox.Center.Y - hitBox.Center.Y);
+                
+            for (var i = 1; i < player.Count; i++)
             {
-                this.target = player[0];
+                var p = player[i];
 
-                int distx = ((this.target.hitBox.Center.X + this.targetOffset[0])- base.hitBox.Center.X);
-                if (distx < 0) distx *= -1;
+                var distX = Math.Abs(p.hitBox.Center.X - hitBox.Center.X);
+                var distY = Math.Abs(p.hitBox.Center.Y - hitBox.Center.Y);
 
-                int disty = ((this.target.hitBox.Center.Y + this.targetOffset[1])- base.hitBox.Center.Y);
-                if (disty < 0) disty *= -1;
+                var newDistance = distX + distY;
 
-                int distance = distx + disty;
-
-                // if there are more than 1 player we want the entity to move to the closest.
-                // only usefull if multiplayer is implemented.
-                if (player.Count > 1)           
-                {                               
-                    Player p = player[0];
-
-                    distx = (p.hitBox.Center.X - base.hitBox.Center.X);
-                    if (distx < 0) distx *= -1;
-
-                    disty = (p.hitBox.Center.Y - base.hitBox.Center.Y);
-                    if (disty < 0) disty *= -1;
-
-                    distance = distx + disty;
-
-                    for (int i = 0; i < player.Count; i++)
-                    {
-                        distx = (player[i].hitBox.Center.X - base.hitBox.Center.X);
-                        if (distx < 0) distx *= -1;
-                        disty = (player[i].hitBox.Center.Y - base.hitBox.Center.Y);
-                        if (disty < 0) disty *= -1;
-
-                        if (distance > disty + distx) {
-                            distance = disty + distx;
-                            p = player[i];
-                        }
-                    }
-                    this.target = p;
-                }
+                if (newDistance >= dist) continue;
+                    
+                dist = newDistance;
+                target = p;
             }
-            // here we move to the actual target.
-            int distxs = ((this.target.hitBox.Center.X + this.targetOffset[0]) - base.hitBox.Center.X);
-            int distxt = ((this.target.hitBox.Center.X + this.targetOffset[0]) - base.hitBox.Center.X);
-            if (distxs < 0) distxs *= -1;
+            // Move towards the actual target.
+            var distXs = target.hitBox.Center.X + targetOffset[0] - hitBox.Center.X;
+            var distYs = target.hitBox.Center.Y + targetOffset[1] - hitBox.Center.Y;
 
-            int distys = ((this.target.hitBox.Center.Y + this.targetOffset[1]) - base.hitBox.Center.Y);
-            int distyt = ((this.target.hitBox.Center.Y + this.targetOffset[1]) - base.hitBox.Center.Y);
-            if (distys < 0) distys *= -1;
+            distance = Math.Abs(distXs) + Math.Abs(distYs);
 
-            int distances = distxs + distys;
-            this.distance = distances;
-            float[] nextMove = new float[2] {0, 0};
-
-            if (distxt != 0 && distyt != 0)
+            float[] nextMove =
             {
-                nextMove[0] = (float)distxt / (float)distances;
-                nextMove[1] = (float)distyt / (float)distances;
-            }
-            else if (distxt == 0)
-            {
-                if (distyt > 0)
-                {
-                    nextMove[0] = 0;
-                    nextMove[1] = 1;
-                }
-                else
-                {
-                    nextMove[0] = 0;
-                    nextMove[1] = -1;
-                }
-            }
-            else if (distyt == 0)
-            {
-                if (distxt > 0)
-                {
-                    nextMove[0] = 1;
-                    nextMove[1] = 0;
-                }
-                else
-                {
-                    nextMove[0] = -1;
-                    nextMove[1] = 0;
-                }
-            }
+                Math.Sign(distXs),
+                Math.Sign(distYs)
+            };
+
             return nextMove;
         }
         public void PrimaryAttack(List<Player> player) 
@@ -173,45 +108,28 @@ namespace RValley.Entities.Enemies
             // we use this for single target attacks.
 
             // first we animate the attack windup and when we are far enough we deal damage.
-            base.primaryAttackActive = true;
-            if (player.position[0] <= base.position[0])
+            primaryAttackActive = true;
+            
+            direction = player.position[0] <= position[0];
+            
+            // - 1 can be changed to whatever we just want the damage to be dealt before the animation is finished.
+            if ((aniCount == aniCountMax - 1 && entityState == Enums.EntityState.P_ATTACK_R) || 
+                (aniCount == 0 && entityState == Enums.EntityState.P_ATTACK_L))
             {
-                base.direction = true;
+                if (alreadyAttacked) return;
+                alreadyAttacked = true;
+                player.TakeDamage(damage);
             }
-            else 
-            {
-                base.direction = false;
-            }
-
-            if ((base.aniCount == base.aniCountMax - 1 && base.entityState == enums.EntityState.PATTACK_R) || (base.aniCount == 0 && base.entityState == enums.EntityState.PATTACK_L))      // - 1 can be changed to whatever we just want the damage to be delt before the animation is finished. 
-            {
-                if (!this.alreadyAttacked)
-                {
-                    this.alreadyAttacked = true;
-                    player.TakeDamage(this.damage);
-                }
-            }
-            else {
-                this.alreadyAttacked = false;
-            }
+            else alreadyAttacked = false;
         }
 
         public override SpriteBatch Draw(SpriteBatch spriteBatch)
         {
-            if (this.projectiles != null) {
-                for (int i = 0; i < this.projectiles.Count; i++)
-                {
-                    spriteBatch = this.projectiles[i].Draw(spriteBatch);
-                }
-            }
-            if (base.hp > 0) return base.Draw(spriteBatch);
-            else return spriteBatch;
+            // Draw all Projectiles if it isn't null
+            projectiles?.ToList().ForEach(p => spriteBatch = p.Draw(spriteBatch));
+            
+            // Draw if we need to draw otherwise don't draw.
+            return hp > 0 ? base.Draw(spriteBatch) : spriteBatch;
         }
     }
-    /*
-        protected bool PrimaryAttackAnimation() {
-
-            return false;
-        }*/
-    
 }

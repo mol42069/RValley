@@ -11,6 +11,7 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using RValley.Client.UI;
 using Color = Microsoft.Xna.Framework.Color;
 using Rectangle = Microsoft.Xna.Framework.Rectangle;
 
@@ -36,78 +37,36 @@ namespace RValley.Items.Projectiles
         {
             // here we check if the projectile is exploding or not.
             // If it is not exploding we just update the projectile like normal,
-            int distx = this.position[0] - this.targetPos[0];
-            
-            if (distx < 0)
-            {
-                distx *= -1;
-            }
-            int disty = this.position[1] - this.targetPos[1];
-            
-            if (disty < 0)
-            {
-                disty *= -1;
-            }
-            int distance = distx + disty;
+            var distance = CalculateDistanceToTarget();
 
-            if (distance <= this.range / 2)
-            {
-                this.exploding = true;
-            }
-            return false;
+            exploding = distance <= range;
+            
+            return exploding;
         }
 
         public virtual bool Update() {
-            int distx = this.position[0] - this.targetPos[0];
-            if (distx < 0)
-            {
-                distx *= -1;
-            }
-            
-            int disty = this.position[1] - this.targetPos[1];
-            
-            if (disty < 0)
-            {
-                disty *= -1;
-            }
-            
-            int distance = distx + disty;
+            // Update all go to Target but every Entity gets hurt.
+            var distance = CalculateDistanceToTarget();
 
-            if (distance <= this.range - this.range/2)
-            {
-                this.exploding = true;
-            }
+            exploding = distance <= range;
             
-            this.getStaticMovement();
-
-            this.position[0] += (int)(this.staticMovement[0] * (float)this.speed);
-            this.position[1] += (int)(this.staticMovement[1] * (float)this.speed);
+            getStaticMovement();
+            
+            position[0] += (int)(staticMovement[0] * speed);
+            position[1] += (int)(staticMovement[1] * speed);
 
             this.rectangle.X = this.position[0];
             this.rectangle.Y = this.position[1];
 
-            return true; // this.Animation();
+            return false;
         }
         public virtual bool Update(List<Entities.Player> enti)          // return true if the projectile is to be deleted
         {
-            int distx = this.position[0] - this.targetPos[0];
-            if (distx < 0)
-            {
-                distx *= -1;
-            }
-            int disty = this.position[1] - this.targetPos[1];
-            
-            if (disty < 0)
-            {
-                disty *= -1;
-            }
-            int distance = distx + disty;
+            var distance = CalculateDistanceToTarget();
 
-            if (distance <= this.range / 10)
-            {
-                this.exploding = true;
-            }
-            this.getStaticMovement();
+            exploding = distance <= range;
+            
+            getStaticMovement();
 
             this.position[0] += (int)(this.staticMovement[0] * (float)this.speed);
             this.position[1] += (int)(this.staticMovement[1] * (float)this.speed);
@@ -174,7 +133,7 @@ namespace RValley.Items.Projectiles
         public SpriteBatch Draw(SpriteBatch spriteBatch)
         {   
             int[] tempPos = new int[2] {this.rectangle.X, this.rectangle.Y};
-            int[] drawPos = MapManager.calculateDrawPositionEntity(tempPos);
+            int[] drawPos = MapManager.CalculateDrawPositionEntity(tempPos);
 
             this.drawRectangle = new Rectangle(drawPos[0], drawPos[1], this.rectangle.Width, this.rectangle.Height);
 
@@ -207,10 +166,42 @@ namespace RValley.Items.Projectiles
 
             this.expSourceRectangles = new Rectangle[(int)((float)this.explosionSprites.Width / (float)this.explosionSprites.Height)];
 
-            for (int i = 0; i < this.expSourceRectangles.Length; i++)
+            for (var i = 0; i < this.expSourceRectangles.Length; i++)
             {
                 this.expSourceRectangles[i] = new Rectangle(i * this.explosionSprites.Height, 0, this.explosionSprites.Height, this.explosionSprites.Height);
             }
         }
+
+        protected int CalculateDistanceToTarget()
+        {
+            // Calculate the Distance to our target.
+            return Math.Abs(rectangle.Center.X - targetPos[0]) + 
+                   Math.Abs(rectangle.Center.Y - targetPos[1]);
+        }
+
+        private bool DoDamage()
+        {
+            // checks if the Projectile hit an entity
+            // true -> Did damage.
+            
+            var entities = new List<Entities.Entities>();
+            entities.AddRange(PlayerManager.Players);
+            entities.AddRange(MobManager._enemies);
+
+            if (aniCount != 1) return false;
+            
+            foreach (var entity in entities)
+            {
+                if (Math.Abs(entity.hitBox.Center.X - rectangle.Center.X) +
+                    Math.Abs(entity.hitBox.Center.Y - rectangle.Center.Y) > range) continue;
+                
+                entity.TakeDamage(damage);
+                DmgNumberManager.AddNumber(entity, damage, false);
+                
+            }
+
+            return false;
+        }
+
     }
 }

@@ -1,12 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace RValley
+﻿namespace RValley
 {
-    public class enums
+    public static class Enums
     {
         public enum EnemyType 
         {
@@ -17,14 +11,6 @@ namespace RValley
         {
             TORCH,
             TNT,
-            MAX
-        }
-        public enum SkeletonClass 
-        {
-            BASE,
-            MAGE,
-            ROGUE,
-            WARRIOR,
             MAX
         }
         public enum PlayerClass 
@@ -38,17 +24,17 @@ namespace RValley
             RUN_L,
             IDLE_R,
             IDLE_L,
-            PATTACK_R,
-            PATTACK_L,
+            P_ATTACK_R,
+            P_ATTACK_L,
             DEAD,
             DEAD2,
             MAX = 4,
-            MAXA = 7
+            MAX_A = 7
         }
         public enum GameState
         {
             MENU,
-            INGAME,
+            IN_GAME,
             
             MAX
         }

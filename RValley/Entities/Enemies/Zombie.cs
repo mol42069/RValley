@@ -30,14 +30,14 @@ namespace RValley.Entities.Enemies
             base.hitBox.Height = (int)(base.spriteSize * base.spriteScale - base.hitBoxOffset[1]);
             
             base.aniCount = 0;
-            base.entityState = enums.EntityState.IDLE_L;
+            base.entityState = Enums.EntityState.IDLE_L;
 
             // HERE WE SET ALL THE ANIMATION VARIABLES.
             base.animationTimer = new System.Diagnostics.Stopwatch();
             base.animationTimer.Start();
             base.aniCount = aniCount;
             base.aniCountMax = 0;
-            base.aniTimerMax = new long[(int)enums.EntityState.MAX] { 50, 50, 100, 100}; // 0 = RUN | 1 = IDLE | 2 = PATTACK | (see enums.EntityState)
+            base.aniTimerMax = new long[(int)Enums.EntityState.MAX] { 50, 50, 100, 100}; // 0 = RUN | 1 = IDLE | 2 = PATTACK | (see Enums.EntityState)
             base.lastMovement = new float[2] { 0, 0 };
             base.direction = false;
         }

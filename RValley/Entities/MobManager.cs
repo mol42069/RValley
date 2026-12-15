@@ -80,9 +80,8 @@ namespace RValley
 
                 if (_enemies[i].hp <= 0)
                 {
-                    Entities.Entities tempEnt = _enemies[i];
+                    dead.Add(new DeadEntity(_enemies[i]));
                     _enemies.Remove(_enemies[i]);
-                    dead.Add(new DeadEntity(tempEnt));
                     
                     // TODO: Build a real round/difficulty System. (Not just AdjustDifficulty after a enemy dies.)
                     AdjustDifficulty(1.1f);
@@ -99,14 +98,14 @@ namespace RValley
 
         private static void Spawn(List<Player> player)
         {
-            if (projectileSprites == null || MapManager.backgroundSprite == null || _enemies.Count >= 20) return;
+            if (projectileSprites == null || MapManager.BackgroundSprite == null || _enemies.Count >= 20) return;
 
             var x = rand.Next(0, 2);
 
             var newPos = new int[]
             {
-                rand.Next(0, MapManager.backgroundSprite.Width),
-                rand.Next(0, MapManager.backgroundSprite.Height)
+                rand.Next(0, MapManager.BackgroundSprite.Width),
+                rand.Next(0, MapManager.BackgroundSprite.Height)
             };
 
             switch (x)
@@ -115,9 +114,9 @@ namespace RValley
                     _enemies.Add(new Zombie(newPos,new int[] { rand.Next(-50, 50), rand.Next(-50, 50) },
                                             rand.Next(0, 4)));
 
-                    _enemies[-1].LoadContent(
-                        sprites[(int)enums.EnemyType.GOBLIN][(int)enums.GoblinClass.TORCH],
-                        sourceRectangle[(int)enums.EnemyType.GOBLIN][(int)enums.GoblinClass.TORCH]);
+                    _enemies[^1].LoadContent(
+                        sprites[(int)Enums.EnemyType.GOBLIN][(int)Enums.GoblinClass.TORCH],
+                        sourceRectangle[(int)Enums.EnemyType.GOBLIN][(int)Enums.GoblinClass.TORCH]);
                     break;
 
                 case 1:
@@ -126,8 +125,8 @@ namespace RValley
                                               rand.Next(0, 4)));
 
                     _enemies[^1].LoadContent(
-                        sprites[(int)enums.EnemyType.GOBLIN][(int)enums.GoblinClass.TNT],
-                        sourceRectangle[(int)enums.EnemyType.GOBLIN][(int)enums.GoblinClass.TORCH]);
+                        sprites[(int)Enums.EnemyType.GOBLIN][(int)Enums.GoblinClass.TNT],
+                        sourceRectangle[(int)Enums.EnemyType.GOBLIN][(int)Enums.GoblinClass.TORCH]);
 
                     _enemies[^1].LoadProjectileContent(projectileSprites);
                     break;
@@ -137,9 +136,9 @@ namespace RValley
                                          new int[] { rand.Next(-50, 50), rand.Next(-50, 50) },
                                          rand.Next(0, 4)));
 
-                    _enemies[-1].LoadContent(
-                        sprites[(int)enums.EnemyType.GOBLIN][(int)enums.GoblinClass.TNT],
-                        sourceRectangle[(int)enums.EnemyType.GOBLIN][(int)enums.GoblinClass.TNT]);
+                    _enemies[^1].LoadContent(
+                        sprites[(int)Enums.EnemyType.GOBLIN][(int)Enums.GoblinClass.TNT],
+                        sourceRectangle[(int)Enums.EnemyType.GOBLIN][(int)Enums.GoblinClass.TNT]);
                     break;
             }
         }

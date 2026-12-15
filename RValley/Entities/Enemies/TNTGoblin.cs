@@ -30,7 +30,7 @@ namespace RValley.Entities.Enemies
             lAttack = 0;
 
             this.aniCount = 0;
-            entityState = enums.EntityState.IDLE_L;
+            entityState = Enums.EntityState.IDLE_L;
 
             // HERE WE SET ALL THE ANIMATION VARIABLES.
             animationTimer = new System.Diagnostics.Stopwatch();
@@ -39,11 +39,11 @@ namespace RValley.Entities.Enemies
             aniCountMax = 0;
             this.aniTimerMax = new long[] { 50, 50, 100, 100};  // 0 = RUN | 1 = IDLE | 
 																						  // 2 = PATTACK | 3 = DEAD | 
-																						  // (see enums.EntityState)
+																						  // (see Enums.EntityState)
             lastMovement = new float[] { 0, 0 };
             direction = false;
 
-            hitBoxOffset = new int[] { 60, 112 };
+            hitBoxOffset = new[] { 60, 112 };
             primaryAttackActive = false;
         }
 
@@ -61,22 +61,18 @@ namespace RValley.Entities.Enemies
                 }
             }
 
-            drawPosition = MapManager.calculateDrawPositionEntity(position);
+            drawPosition = MapManager.CalculateDrawPositionEntity(position);
 
-            if (MapManager.backgroundSprite == null) return;
+            if (MapManager.BackgroundSprite == null) return;
             
             hitBox.X = position[0] + hitBoxOffset[0];
             hitBox.Y = position[1] + hitBoxOffset[1];
 
-            if (this.target != null)
+            // otherwise distance doesn't change.
+            if (target != null)
             {
-                var distx = target.hitBox.Center.X + targetOffset[0] - hitBox.Center.X;
-                if (distx < 0) distx *= -1;
-
-                var disty = target.hitBox.Center.Y + targetOffset[1] - hitBox.Center.Y;
-                if (disty < 0) disty *= -1;
-
-                distance = distx + disty;
+                distance = Math.Abs(target.hitBox.Center.X + targetOffset[0] - hitBox.Center.X) + 
+                           Math.Abs(target.hitBox.Center.Y + targetOffset[1] - hitBox.Center.Y);
             }
 
             drawBox.X = drawPosition[0];
@@ -93,30 +89,13 @@ namespace RValley.Entities.Enemies
                     PrimaryAttack(player[0]);
                 }
             }
-            else base.Movement(base.AI(player));
+            else base.Movement(AIControll(player));
 
             base.Update();
                 
             if (lAttack > 0) lAttack--;
             else alreadyAttacked = false;
-        }/*
-
-        public override float[] AI(List<Player> player) {
-            float[] nextMove = new float[2];
-            nextMove[0] = 0;   
-            nextMove[1] = 0;   
-
-            nextMove = base.AI(player);
-
-            for (var i = 0; i < player.Count; i++) {
-                // distance to player is smaller than the reach of the entity so that we dont run into the player but stop
-                if (Math.Abs(player[i].hitBox.Center.X - (base.position[0] + (nextMove[0] * base.speed))) + Math.Abs(player[i].hitBox.Center.Y - (base.position[1] + (nextMove[1] * base.speed))) < base.reach) { 
-                    nextMove[0] = 0;
-                    nextMove[1] = 0;
-                }
-            }
-            return nextMove;
-        }*/
+        }
 
         public override void PrimaryAttack(Player player)
         {

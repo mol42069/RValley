@@ -46,21 +46,8 @@ namespace RValley.Items.Projectiles
 
                 base.rectangle.X = base.position[0];
                 base.rectangle.Y = base.position[1];
-
-                int distx = base.rectangle.Center.X - base.targetPos[0];
                 
-                if (distx < 0)
-                {
-                    distx *= -1;
-                }
-
-                int disty = base.rectangle.Center.Y - base.targetPos[1];
-                if (disty < 0)
-                {
-                    disty *= -1;
-                }
-                
-                int distance = distx + disty;
+                var distance = CalculateDistanceToTarget();
 
                 if ((distance <= (int)(base.range / 10)))
                 {

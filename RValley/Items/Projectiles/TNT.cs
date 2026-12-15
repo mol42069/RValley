@@ -60,7 +60,7 @@ namespace RValley.Items.Projectiles
 
                 // here we check if the animation is done and if we need to deal damage to the entities in range.
                 for (int i = 0; i < enti.Count; i++) {
-                    // is a player/entity in range of the explosion?
+                    // is a Players/entity in range of the explosion?
                     if (this.range >= Math.Abs(base.rectangle.Center.X - enti[i].hitBox.Center.X) + Math.Abs(base.rectangle.Center.Y - enti[i].hitBox.Center.Y) && !this.hit && base.aniCount == 1) {
                         enti[i].TakeDamage(base.damage);
                         DmgNumberManager.AddNumber(enti[i], base.damage, false);

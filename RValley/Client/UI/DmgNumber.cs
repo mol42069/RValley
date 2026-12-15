@@ -22,8 +22,8 @@ public class DmgNumber
         this.color = color;
         this.startPos = new int[2]
                         {
-                            entity.hitBox.Center.X + offset[(int)enums.Coords.X],
-                            entity.hitBox.Center.Y + offset[(int)enums.Coords.Y]
+                            entity.hitBox.Center.X + offset[(int)Enums.Coords.X],
+                            entity.hitBox.Center.Y + offset[(int)Enums.Coords.Y]
                         };
         this.pos = new int[2];
         this.CalcMovement();
@@ -44,8 +44,8 @@ public class DmgNumber
         {
             this.movement[i] = new int[]
             {
-                this.movement[i - 1][(int)enums.Coords.X] + this.movement[0][(int)enums.Coords.X],
-                this.movement[i - 1][(int)enums.Coords.Y] + this.movement[0][(int)enums.Coords.Y]
+                this.movement[i - 1][(int)Enums.Coords.X] + this.movement[0][(int)Enums.Coords.X],
+                this.movement[i - 1][(int)Enums.Coords.Y] + this.movement[0][(int)Enums.Coords.Y]
             };
         }
     }
@@ -55,10 +55,10 @@ public class DmgNumber
         if (this.aniCounter >= MaxAniCounter) return true;
         
         // next position
-        this.pos[0] = this.startPos[(int)enums.Coords.X] + this.movement[this.aniCounter][(int)enums.Coords.X] + 
-                      this.offset[(int)enums.Coords.X];
-        this.pos[1] = this.startPos[(int)enums.Coords.Y] + this.movement[this.aniCounter][(int)enums.Coords.Y] + 
-                      this.offset[(int)enums.Coords.Y];
+        this.pos[0] = this.startPos[(int)Enums.Coords.X] + this.movement[this.aniCounter][(int)Enums.Coords.X] + 
+                      this.offset[(int)Enums.Coords.X];
+        this.pos[1] = this.startPos[(int)Enums.Coords.Y] + this.movement[this.aniCounter][(int)Enums.Coords.Y] + 
+                      this.offset[(int)Enums.Coords.Y];
         
         // count, so we can delete the number sometimes and the number moves
         this.aniCounter++;
@@ -70,12 +70,12 @@ public class DmgNumber
     {
         // Here the Numbers get drawn.
         
-        var drawPos = MapManager.calculateDrawPositionEntity(this.pos);
+        var drawPos = MapManager.CalculateDrawPositionEntity(this.pos);
         
         spriteBatch.DrawString(
             font,
             this.number.ToString(),
-            new Vector2(drawPos[(int)enums.Coords.X], drawPos[(int)enums.Coords.Y]),
+            new Vector2(drawPos[(int)Enums.Coords.X], drawPos[(int)Enums.Coords.Y]),
             this.color);
 
         return spriteBatch;

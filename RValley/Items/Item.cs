@@ -77,7 +77,7 @@ namespace RValley.Items
                 if (enemies[i].distance <= this.reach) 
                 {
                     int[] drawHitBox = new int[2] { enemies[i].hitBox.Center.X, enemies[i].hitBox.Center.Y };
-                    drawHitBox = MapManager.calculateDrawPositionEntity(drawHitBox);
+                    drawHitBox = MapManager.CalculateDrawPositionEntity(drawHitBox);
 
                     int mouseDistanceX = targetPosition[0] - drawHitBox[0];
                     if (mouseDistanceX < 0) mouseDistanceX *= -1;

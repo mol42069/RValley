@@ -16,7 +16,7 @@ public class DeadEntity
         this.entity.aniCount = 0;
         this.entity.spriteScale = 1;
         this.entity.LoadContent(this.entity.spriteSheets, this.entity.sourceRectangle);
-        this.entity.entityState = enums.EntityState.DEAD;
+        this.entity.entityState = Enums.EntityState.DEAD;
         this.entity.aniCountMax = this.entity.sourceRectangle[(int)this.entity.entityState].Length;
     }
 
@@ -31,7 +31,7 @@ public class DeadEntity
     private void UpdateDrawPosition()
     {
         // Update the draw Positions
-        entity.drawPosition = MapManager.calculateDrawPositionEntity(entity.position);
+        entity.drawPosition = MapManager.CalculateDrawPositionEntity(entity.position);
         entity.drawBox.X = entity.drawPosition[0];
         entity.drawBox.Y = entity.drawPosition[1];
     }
@@ -40,9 +40,9 @@ public class DeadEntity
     {
         // Now we only need to draw the death sprites.
         spriteBatch.Draw(
-            entity.spriteSheets[(int)enums.EntityState.DEAD],
+            entity.spriteSheets[(int)Enums.EntityState.DEAD],
             entity.drawBox,
-            entity.sourceRectangle[(int)enums.EntityState.DEAD][entity.aniCount],
+            entity.sourceRectangle[(int)Enums.EntityState.DEAD][entity.aniCount],
             Color.White
         );
 

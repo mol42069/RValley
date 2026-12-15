@@ -2,118 +2,119 @@
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections.Generic;
-using System.Data;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace RValley.Maps.MapObjects
 {
-    enum ObjectType
+    internal enum ObjectType
     {
-        Stone = 0
+        STONE = 0
     }
 
-    public class ObjectManager
+    public static class ObjectManager
     {
-        private List<Object> objects;
-        private int objectCountMax = 100;
-        public int[] screenSize;
-        private Texture2D[][] objectSprites;
+        private static List<Object> _objects;
+        private const int ObjectCountMax = 100;
+        private static int[] _screenSize;
+        private static Texture2D[] _objectSprites;
 
-        public ObjectManager(int[] screenSize)
+        public static void Init(int[] screenSize)
         {
-            this.objects = new List<Object> { };
-            this.screenSize = screenSize;
+            // initialize stuff
+            // not if already initialized (we see this if our Object-list is initialized.)
+            if (_objects != null) return;
+            
+            _objects = new List<Object>();
+            _screenSize = screenSize;
         }
 
-        public void Update() 
+        public static void Update() 
         { 
-            for (int i = 0; i < this.objects.Count; i++)
+            // Update Objects and remove them if necessary.
+            for (var i = 0; i < _objects.Count; i++)
             {
-                if (this.objects[i].Update())
-                {
-                    this.objects.RemoveAt(i);
-                    i--;
-                }
+                if (!_objects[i].Update()) continue;
+                
+                // remove the object.
+                _objects.RemoveAt(i);
+                i--;
             }
+            
+            SpawnObjects();
         }
 
-        public void LoadContent(Texture2D[][] objectSprites)
+        public static void LoadContent(Texture2D[] objectSprites)
         {
-            this.objectSprites = objectSprites;
-            this.SpawnObjects();
+            // Load the Content for every object.
+            _objectSprites = objectSprites;
         }
 
-        public SpriteBatch Draw(SpriteBatch spriteBatch) 
-        { 
-            for (int i = 0; i < this.objects.Count; i++)
-            {
-                spriteBatch = this.objects[i].Draw(spriteBatch);
-            }
-
+        public static SpriteBatch Draw(SpriteBatch spriteBatch) 
+        {
+            // Draw all Objects
+            _objects.ToList().ForEach(o => spriteBatch = o.Draw(spriteBatch));
+            
             return spriteBatch;
         }
 
-        public void BreakObj(int[] breakPos) {
-            for (int i = 0; i < this.objects.Count; i++) 
-            {
-                this.objects[i].BreakObj(1, breakPos);
-            }
+        public static void BreakObj(int[] breakPos) {
+            // break an Object at a specific point.
+            foreach (var o in _objects) o.BreakObj(1, breakPos);
         }
 
-        public void SpawnObjects()
+        private static void SpawnObjects()
         { 
-            while(this.objects.Count < this.objectCountMax) this.Spawn();
+            // spawn as many as we want.
+            while(_objects.Count < ObjectCountMax) Spawn();
         }
 
-        private void Spawn()
+        private static void Spawn()
         {
-            Random rnd = new Random();
+            // Randomly spawn a Object
+            // TODO: Probabilities should be calculated. (like map specific or level specific)
+            var rnd = new Random();
+            var rng = rnd.Next(0, 0);
 
-            int rng = rnd.Next(0, 0);
-
-            switch (rng)
+            try
             {
-                case 0:
-                    // spawns Stone
-                    this.objects.Add(new Object(new int[2] {-10000, 0}, this.objectSprites[(int)ObjectType.Stone]));
-                    break;
+                // Create the kind of Object that should be spawned 
+                var obj = rng switch
+                {
+                    0 => new Object(new[] { -10000, 0 }, _objectSprites[(int)ObjectType.STONE]),
 
-                default:
-                    // default -> spawns Stone so that we dont move random objects around.
-                    this.objects.Add(new Object(new int[2] {-10000, 0}, this.objectSprites[(int)ObjectType.Stone]));
-                    break;
+                    _ => new Object(new[] { -90000, 0 }, _objectSprites[(int)ObjectType.STONE])
+                };
+                _objects.Add(obj);
+
+                // Change the position of the object so that it is not colliding with other _objects
+                _objects[^1].pos = FindPos(new[] { _objects[^1].rect.Width, _objects[^1].rect.Height });
             }
-
-            // Change the position of the object so that it is not colliding with other objects
-            this.objects[this.objects.Count - 1].pos = this.FindPos(new int[2] { this.objects[this.objects.Count - 1].rect.Width, this.objects[this.objects.Count - 1].rect.Height});
+            catch (Exception e)
+            {
+                Utils.Print(e.Message);
+            }
         }
 
-        private int[] FindPos(int[] size) {
-            // find a position for the object that is not colliding with other objects
-            Random rnd = new Random();
-            int[] pos = new int[2] { rnd.Next(0, this.screenSize[0]), rnd.Next(0, this.screenSize[1]) };
-            pos = new int[2] { 200, 200 };
-            Rectangle rect = new Rectangle(pos[0], pos[1], size[0], size[1]);
+        private static int[] FindPos(int[] size) {
+            // find a position for the object that is not colliding with other _objects
+            var rnd = new Random();
+            var pos = new[] { rnd.Next(0, _screenSize[0]), rnd.Next(0, _screenSize[1]) };
+            var rect = new Rectangle(pos[0], pos[1], size[0], size[1]);
 
-            // find a position for the object that is not colliding with other objects
-            while (this.CollisionCheck(rect)) {
-                // pos = new int[2] { rnd.Next(0, this.screenSize[0]), rnd.Next(0, this.screenSize[1]) };
-                pos = new int[2] { 2000, 2000 };
+            // find a position for the object that is not colliding with other _objects
+            while (CollisionCheck(rect)) {
+                // pos = new int[2] { rnd.Next(0, this._screenSize[0]), rnd.Next(0, this._screenSize[1]) };
+                pos = new[] { 2000, 2000 };
                 rect.X = pos[0];
                 rect.Y = pos[1];
             }
             return pos;            
         }
 
-        public bool CollisionCheck(Rectangle rect)
+        private static bool CollisionCheck(Rectangle rect)
         {
-            for (int i = 0; i < this.objects.Count; i++)
-            {
-                if (this.objects[i].CollisionCheck(rect)) return true;
-            }
-            return false;
+            // if our Object collides with any other we can't spawn there.
+            return _objects.Any(o => o.CollisionCheck(rect));
         }
     }
 }

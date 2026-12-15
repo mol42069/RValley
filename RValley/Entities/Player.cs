@@ -43,24 +43,27 @@ namespace RValley.Entities
             
             base.hitBoxOffset = new int[2] {(int)(56 * base.spriteScale), (int)(67 * base.spriteScale)};
 
-            base.hitBox = new Rectangle(base.position[0] + base.hitBoxOffset[0], base.position[1] + base.hitBoxOffset[1], base.spriteSize - base.hitBoxOffset[0] * 2, base.spriteSize - base.hitBoxOffset[1]);
+            base.hitBox = new Rectangle(base.position[0] + base.hitBoxOffset[0], 
+                                        base.position[1] + base.hitBoxOffset[1], 
+                                        base.spriteSize - base.hitBoxOffset[0] * 2, 
+                                        base.spriteSize - base.hitBoxOffset[1]);
 
             base.hitBox.Width = (int)(base.spriteSize * base.spriteScale - base.hitBoxOffset[0]);
             base.hitBox.Height = (int)(base.spriteSize * base.spriteScale - base.hitBoxOffset[1]);
 
             base.aniCount = 0;
-            base.entityState = enums.EntityState.IDLE_L;
+            base.entityState = Enums.EntityState.IDLE_L;
 
             // HERE WE SET ALL THE ANIMATION VARIABLES.
             base.animationTimer = new System.Diagnostics.Stopwatch();
             base.animationTimer.Start();
             base.aniCount = 0;
             base.aniCountMax = 0;
-            base.aniTimerMax = new long[(int)enums.EntityState.MAX] {50, 50, 50, 500}; // 0 = RUN | 1 = IDLE | 2 = DEATH | (see enums.EntityState)
+            base.aniTimerMax = new long[(int)Enums.EntityState.MAX] {50, 50, 50, 500}; // 0 = RUN | 1 = IDLE | 2 = DEATH | (see Enums.EntityState)
             base.lastMovement = new float[2] {0, 0};
             this.direction = false;
 
-            this.item = new List<Item>();    // we want this to be an List in case we want the player to have multiple weapons.
+            this.item = new List<Item>();    // we want this to be a List in case we want the Players to have multiple weapons.
             this.item.Add( new MagicStaffFire());
             //this.item.Add( new Sword());
         }
@@ -84,7 +87,8 @@ namespace RValley.Entities
 
             base.hitBox.Width =(int)(base.spriteSize * base.spriteScale - base.hitBoxOffset[0] * 2);
             base.hitBox.Height = (int)(base.spriteSize * base.spriteScale - base.hitBoxOffset[1]);
-            List <Player> list = new List<Player>();
+            
+            var list = new List<Player>();
             list.Add(this);
             this.item[0].Update(enemies, list);
         }
@@ -104,7 +108,7 @@ namespace RValley.Entities
         {
             // this for manual attacks.
 
-            targetPos = MapManager.calculateRealPositionEntity(targetPos);
+            targetPos = MapManager.CalculateRealPositionEntity(targetPos);
             int[] temp = { base.hitBox.Center.X, base.hitBox.Center.Y };
             this.item[0].PrimaryAttack(enemies, targetPos, this.explosiveBallSprites, base.position);
         }

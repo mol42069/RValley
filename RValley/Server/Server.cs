@@ -9,74 +9,71 @@ namespace RValley.Server
 {
     internal static class Server
     {
-        public static bool running, initialized, stillAliveSignal;
+        public static bool Running, StillAliveSignal;
+        private static bool _initialized;
+        
+        private static Stopwatch _sAStopwatch, _stopwatch;
 
-        private static Stopwatch sAStopwatch, stopwatch;
-        private static Thread networkingThread;
+        public static List<Player> Players;
 
-        public static ObjectManager objectManager;
-        public static List<Player> player;
-
-        public static long stillAliveTimerMax_ms, frameTime_ms;
-        public static int tickrate;
-        public static int[] screenSize;
+        private static long _stillAliveTimerMaxMs, _frameTimeMs;
+        private static int _tickRate;
+        private static int[] _screenSize;
 
         public static void Initialize(int[] screenSize)
         {
-            // Prevent multiple initializations
-            if (initialized)
-                return;
+            // Prevent multiple initializations / loss of data
+            if (_initialized) return;
 
-            Server.screenSize = screenSize;
+            Server._screenSize = screenSize;
 
-            running = true;
-            initialized = false;
-            stillAliveSignal = false;
+            Running = true;
+            _initialized = false;
+            StillAliveSignal = false;
 
-            player = new List<Player>();
-            player.Add(new Player());
+            ObjectManager.Init(screenSize);
+            
+            Players = new();
+            
+            Players.Add(new Player());
 
-            int[] startingmappos = new int[2] { -100, -100 };
+            _stopwatch = new Stopwatch();
+            _sAStopwatch = new Stopwatch();
 
-            stopwatch = new Stopwatch();
-            sAStopwatch = new Stopwatch();
+            _stillAliveTimerMaxMs = 1000;
 
-            objectManager = new ObjectManager(screenSize);
+            _tickRate = 128;
+            _frameTimeMs = 1000 / _tickRate;
 
-            stillAliveTimerMax_ms = 1000;
-
-            tickrate = 128;
-            frameTime_ms = (long)(1000 / tickrate);
-
-            initialized = true;
+            _initialized = true;
         }
 
         public static void Update()
         {
-            if (!initialized)
+            if (!_initialized)
                 return;
 
-            sAStopwatch.Start();
-            stopwatch.Start();
+            _sAStopwatch.Start();
+            _stopwatch.Start();
 
-            while (running)
+            while (Running)
             {
                 // Here we check the still alive signal
-                stopwatch.Start();
+                _stopwatch.Start();
 
-                if (sAStopwatch.ElapsedMilliseconds >= stillAliveTimerMax_ms)
+                if (_sAStopwatch.ElapsedMilliseconds >= _stillAliveTimerMaxMs)
                 {
-                    sAStopwatch.Stop();
+                    _sAStopwatch.Stop();
 
-                    if (stillAliveSignal)
+                    if (StillAliveSignal)
                     {
-                        stillAliveSignal = false;
-                        sAStopwatch.Reset();
-                        sAStopwatch.Start();
+                        StillAliveSignal = false;
+                        _sAStopwatch.Reset();
+                        _sAStopwatch.Start();
                     }
                     else
                     {
-                        running = false;
+                        Running = false;
                         return;
                     }
                 }
@@ -84,35 +81,26 @@ namespace RValley.Server
                 // BETWEEN THE LINES GOES THE GAME CODE:
                 // ------------------------------------------------------------
 
-                MapManager.Update(player[0].position, screenSize);
+                MapManager.Update(Players[0].position, _screenSize);
 
                 // Here we manage the draw positions
-                for (int i = 0; i < player.Count; i++)
-                {
-                    player[i].drawPosition =
-                        MapManager.calculateDrawPositionEntity(player[i].position);
-                }
+                foreach (var p in Players) p.drawPosition = MapManager.CalculateDrawPositionEntity(p.position);
 
-                MobManager.ServerSideUpdate(player);
+                MobManager.ServerSideUpdate(Players);
 
                 // ------------------------------------------------------------
 
-                // Run the server at the given tickrate
-                stopwatch.Stop();
+                // Run the server at the given tick-rate
+                _stopwatch.Stop();
 
-                if (stopwatch.ElapsedMilliseconds < frameTime_ms)
+                if (_stopwatch.ElapsedMilliseconds < _frameTimeMs)
                 {
-                    Thread.Sleep((int)(frameTime_ms - stopwatch.ElapsedMilliseconds));
+                    Thread.Sleep((int)(_frameTimeMs - _stopwatch.ElapsedMilliseconds));
 
-                    stopwatch.Reset();
-                    stopwatch.Start();
+                    _stopwatch.Reset();
+                    _stopwatch.Start();
                 }
             }
-        }
-
-        // Networking runs in a separate thread
-        private static void Networking()
-        {
         }
     }
 }

@@ -1,31 +1,27 @@
-﻿using System;
-using Microsoft.Xna.Framework;
+﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using RValley.Client.UI;
-using RValley.Entities;
-using RValley.Items.Projectiles;
 using RValley.Maps;
 using System.Threading;
-using RValley.Server;
+using RValley.Maps.MapObjects;
 
 namespace RValley
 {
     public class Game1 : Game
     {
-        private GraphicsDeviceManager _graphics;
-        private SpriteBatch _spriteBatch;
+        private readonly GraphicsDeviceManager graphics;
+        private SpriteBatch spriteBatch;
         private Thread serverThread;
         private Client.Client client;
-        private Player player;
         private Texture2D[][] playerSprites;
-        public enums.GameState gameState;
+        private Enums.GameState gameState;
         private int[] screenSize;
-        public EnemyHealthBar enemyHB;
+        private EnemyHealthBar enemyHb;
 
         public Game1()
         {
-            _graphics = new GraphicsDeviceManager(this);
+            graphics = new GraphicsDeviceManager(this);
             Content.RootDirectory = "Content";
             IsMouseVisible = true;            
         }
@@ -35,20 +31,21 @@ namespace RValley
             // TODO: Add your initialization logic here
             Utils.StartCoutLoop();
             
-            this.screenSize = new int[2] {1800, 1000};
+            screenSize = new[] {1800, 1000};
 
-            this._graphics.PreferredBackBufferWidth = this.screenSize[0];
-            this._graphics.PreferredBackBufferHeight = this.screenSize[1];
-            this._graphics.ApplyChanges();
-
-            this.gameState = enums.GameState.MENU;
-            this.player = new Player();
+            graphics.PreferredBackBufferWidth = screenSize[0];
+            graphics.PreferredBackBufferHeight = screenSize[1];
+            graphics.ApplyChanges();
             
-            Server.Server.Initialize(this.screenSize);
-            this.client = new Client.Client();
+            ObjectManager.Init(screenSize);
 
-            this.serverThread = new Thread(Server.Server.Update);
-            this.serverThread.Start();
+            gameState = Enums.GameState.MENU;
+            
+            Server.Server.Initialize(screenSize);
+            client = new Client.Client();
+
+            serverThread = new Thread(Server.Server.Update);
+            serverThread.Start();
             // here we start the server thread:
             // this.serverThread = new Thread(new ThreadStart(this.server.Update));
 
@@ -57,90 +54,80 @@ namespace RValley
 
         protected override void LoadContent()
         {
-            _spriteBatch = new SpriteBatch(GraphicsDevice);
+            spriteBatch = new SpriteBatch(GraphicsDevice);
 
             // TODO: use this.Content to load your game content here            
 
             // here we create a sprite-sheet array for all mobs.
             {
-                var mobSprites = new Texture2D[(int)enums.EnemyType.MAX][][];
-                var contentTypePath = "";
+                var mobSprites = new Texture2D[(int)Enums.EnemyType.MAX][][];
 
-                for (var i = 0; i < (int)enums.EnemyType.MAX; i++)
+                for (var i = 0; i < (int)Enums.EnemyType.MAX; i++)
                 {
                     var contentPath = "Entities/Enemies/";
 
                     // we change the path so we get every EnemyType
                     switch (i)
                     {
-                        case (int)enums.EnemyType.GOBLIN:
+                        case (int)Enums.EnemyType.GOBLIN:
                             contentPath += "Goblin/";
-                            break;
-
-                        default:
                             break;
                     }
 
                     // now we append the enemyType to the path of the spriteSheet
                     switch (i)
                     {
-                        case (int)enums.EnemyType.GOBLIN:
-                            mobSprites[i] = new Texture2D[(int)enums.GoblinClass.MAX][];
+                        case (int)Enums.EnemyType.GOBLIN:
+                            mobSprites[i] = new Texture2D[(int)Enums.GoblinClass.MAX][];
 
                             // now we append the enemyClass to the path of the spriteSheet
-                            for (var n = 0; n < (int)enums.GoblinClass.MAX; n++) 
+                            for (var n = 0; n < (int)Enums.GoblinClass.MAX; n++) 
                             {
-                                contentTypePath = contentPath;
+                                var contentTypePath = contentPath;
 
                                 switch (n)
                                 {
-                                    case (int)enums.GoblinClass.TORCH:
+                                    case (int)Enums.GoblinClass.TORCH:
                                         contentTypePath += "Torch/";
                                         break;
 
-                                    case (int)enums.GoblinClass.TNT:
+                                    case (int)Enums.GoblinClass.TNT:
                                         contentTypePath += "TNT/";
-                                        break;
-
-                                    default:
                                         break;
                                 }
 
-                                mobSprites[i][n] = new Texture2D[(int)enums.EntityState.MAXA];
+                                mobSprites[i][n] = new Texture2D[(int)Enums.EntityState.MAX_A];
                                 // now we load all the spriteSheets.
-                                for (var j = 0; j < (int)enums.EntityState.MAXA; j++)
+                                for (var j = 0; j < (int)Enums.EntityState.MAX_A; j++)
                                 {
                                     switch (j)
                                     {
-                                        case (int)enums.EntityState.RUN_R:
+                                        case (int)Enums.EntityState.RUN_R:
                                             mobSprites[i][n][j] = Content.Load<Texture2D>(contentTypePath + "Run-Sheet");
                                             break;
 
-                                        case (int)enums.EntityState.RUN_L:
+                                        case (int)Enums.EntityState.RUN_L:
                                             mobSprites[i][n][j] = Content.Load<Texture2D>(contentTypePath + "Run-Sheet_L");
                                             break;
 
-                                        case (int)enums.EntityState.IDLE_R:
+                                        case (int)Enums.EntityState.IDLE_R:
                                             mobSprites[i][n][j] = Content.Load<Texture2D>(contentTypePath + "Idle-Sheet");
                                             break;
 
-                                        case (int)enums.EntityState.IDLE_L:
+                                        case (int)Enums.EntityState.IDLE_L:
                                             mobSprites[i][n][j] = Content.Load<Texture2D>(contentTypePath + "Idle-Sheet_L");
                                             break;
 
-                                        case (int)enums.EntityState.PATTACK_R:
+                                        case (int)Enums.EntityState.P_ATTACK_R:
                                             mobSprites[i][n][j] = Content.Load<Texture2D>(contentTypePath + "Primary-Attack");
                                             break;
 
-                                        case (int)enums.EntityState.PATTACK_L:
+                                        case (int)Enums.EntityState.P_ATTACK_L:
                                             mobSprites[i][n][j] = Content.Load<Texture2D>(contentTypePath + "Primary-Attack_L");
                                             break;
                                         
-                                        case (int)enums.EntityState.DEAD:
+                                        case (int)Enums.EntityState.DEAD:
                                             mobSprites[i][n][j] = Content.Load<Texture2D>(contentTypePath + "ExplodingSkull");
-                                            break;
-
-                                        default:
                                             break;
                                     }
                                 }
@@ -161,108 +148,101 @@ namespace RValley
             // here we create a sprite-sheet array for all Heroes.
             {
                 // TODO: change the paths when we change the sprites
-                playerSprites = new Texture2D[(int)enums.PlayerClass.MAX][];
+                playerSprites = new Texture2D[(int)Enums.PlayerClass.MAX][];
 
-                for (var i = 0; i < (int)enums.PlayerClass.MAX; i++)
+                for (var i = 0; i < (int)Enums.PlayerClass.MAX; i++)
                 {
                     var contentPath = "Entities/Friendlies/";
-                    playerSprites[i] = new Texture2D[(int)enums.EntityState.MAXA];
+                    playerSprites[i] = new Texture2D[(int)Enums.EntityState.MAX_A];
 
                     // we change the path so we get every PlayerClass
                     switch (i) {
-                        case (int)enums.PlayerClass.KNIGHT:
+                        case (int)Enums.PlayerClass.KNIGHT:
                             contentPath += "Knight/";
                             break;
 
                             // TODO: ADD OTHER CHARACTERS
-
-                        default:
-                            break;
                     }
 
                     // then we load for every PlayerClass all EntityStates.
-                    for (var j = 0; j < (int)enums.EntityState.MAXA; j++) 
+                    for (var j = 0; j < (int)Enums.EntityState.MAX_A; j++) 
                     {
                         switch (j) {
-                            case (int)enums.EntityState.RUN_R:
+                            case (int)Enums.EntityState.RUN_R:
                                 playerSprites[i][j] = Content.Load<Texture2D>(contentPath + "Run-Sheet");
                                 break;
 
-                            case (int)enums.EntityState.RUN_L:
+                            case (int)Enums.EntityState.RUN_L:
                                 playerSprites[i][j] = Content.Load<Texture2D>(contentPath + "RunL-Sheet");
                                 break;
 
-                            case (int)enums.EntityState.IDLE_R:
+                            case (int)Enums.EntityState.IDLE_R:
                                 playerSprites[i][j] = Content.Load<Texture2D>(contentPath + "Idle-Sheet");
                                 break;
 
-                            case (int)enums.EntityState.IDLE_L:
+                            case (int)Enums.EntityState.IDLE_L:
                                 playerSprites[i][j] = Content.Load<Texture2D>(contentPath + "IdleL-Sheet");
                                 break;
 
-                            case (int)enums.EntityState.PATTACK_R:
+                            case (int)Enums.EntityState.P_ATTACK_R:
                                 playerSprites[i][j] = Content.Load<Texture2D>(contentPath + "PrimaryAttack");
                                 break;
 
-                            case (int)enums.EntityState.PATTACK_L:
+                            case (int)Enums.EntityState.P_ATTACK_L:
                                 playerSprites[i][j] = Content.Load<Texture2D>(contentPath + "PrimaryAttack_L");
                                 break;
                                         
-                            case (int)enums.EntityState.DEAD:
+                            case (int)Enums.EntityState.DEAD:
                                 playerSprites[i][j] = Content.Load<Texture2D>(contentPath + "ExplodingSkull");
                                 break;
-
-                            default:
-                                    break;
                         }                    
                     }
                 }
                 // here we load the UI sprites.
 
-                var uiSprites = new Texture2D[2]
+                var uiSprites = new[]
                 {
                     Content.Load<Texture2D>("UI/HealthBar/HBarBg"),
                     Content.Load<Texture2D>("UI/HealthBar/HBarHealth"),
                 };
-                var enemyUiSprites = new Texture2D[2]
+                var enemyUiSprites = new[]
                 {
                     Content.Load<Texture2D>("UI/EnemyHealthBar/EnemyHealthBarBG"),
                     Content.Load<Texture2D>("UI/EnemyHealthBar/EnemyHealthBar")
                 };
-                enemyHB = new EnemyHealthBar();
-                enemyHB.LoadContent(enemyUiSprites);
+                enemyHb = new EnemyHealthBar();
+                enemyHb.LoadContent(enemyUiSprites);
 
-                var fireBallSprites = new Texture2D[2] 
+                var fireBallSprites = new[] 
                 {
                     Content.Load<Texture2D>("Projectiles/Fire"),
                     Content.Load<Texture2D>("Projectiles/FireBall")
                 };
-                var explosiveBallSprites = new Texture2D[2]
+                var explosiveBallSprites = new[]
                 {
                     Content.Load<Texture2D>("Projectiles/Explosions"),
                     Content.Load<Texture2D>("Projectiles/FireBall")
                 };
-                var tntSprites = new Texture2D[2]
+                var tntSprites = new[]
                 {
                     Content.Load<Texture2D>("Projectiles/TNT"),
                     explosiveBallSprites[0]
                 };
                 // here we add those sprites
-                Server.Server.player[0].LoadContent(this.playerSprites[(int)enums.PlayerClass.KNIGHT], uiSprites, fireBallSprites, explosiveBallSprites);
+                Server.Server.Players[0].LoadContent(playerSprites[(int)Enums.PlayerClass.KNIGHT], uiSprites, fireBallSprites, explosiveBallSprites);
 
-                var projectileSprites = new Texture2D[(int)ProjEnums.Projectile.MAX][] {explosiveBallSprites, fireBallSprites, tntSprites};
+                var projectileSprites = new[] {explosiveBallSprites, fireBallSprites, tntSprites};
 
                 MobManager.LoadProjContent(projectileSprites);            
             }
 
             // load Object sprites
             {
-                var objectSprites = new Texture2D[1][];
-                objectSprites[0] = new Texture2D[1]
+                var objectSprites = new[]
                 {
                     Content.Load<Texture2D>("Environment/Objects/stone")
                 };
-                Server.Server.objectManager.LoadContent(objectSprites);
+                ObjectManager.LoadContent(objectSprites);
             }
             
             // load Damage Number Font
@@ -275,33 +255,35 @@ namespace RValley
         {
             if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || Keyboard.GetState().IsKeyDown(Keys.Escape))
             {
-                Server.Server.running = false;
+                Server.Server.Running = false;
                 Utils.Running = false;
                 
                 Exit();
             }
 
-            // THIS HERE WE WANT TO DO WHEN WE CHOOSE PLAYERCLASS INGAME!!!
+            // THIS HERE WE WANT TO DO WHEN WE CHOOSE PLAYER CLASS IN_GAME!!!
 
-            switch (this.gameState) 
+            switch (gameState) 
             {
-                case enums.GameState.MENU:
-
+                case Enums.GameState.MENU:
                     break;
 
-                case enums.GameState.INGAME:
+                case Enums.GameState.IN_GAME:
                     client.Update();
-                    var tempPlayerCount = Server.Server.player.Count;
+                    var tempPlayerCount = Server.Server.Players.Count;
 
-                    foreach (var player in Server.Server.player)
-                        if (player.hp <= 0) tempPlayerCount--;
+                    foreach (var p in Server.Server.Players)
+                        if (p.hp <= 0) tempPlayerCount--;
                    
                     if (tempPlayerCount == 0) 
-                        gameState = enums.GameState.MENU;
+                        gameState = Enums.GameState.MENU;
 
-                    break;            
+                    break;         
+                
+                case Enums.GameState.MAX:
+                    Utils.Print("ERROR the Game-state is wrong");
+                    break;
             }
-
 
             // TODO: Add your update logic here
 
@@ -311,35 +293,32 @@ namespace RValley
         protected override void Draw(GameTime gameTime)
         {
             GraphicsDevice.Clear(Color.CornflowerBlue);
-            _spriteBatch.Begin();
+            spriteBatch.Begin();
 
             // TODO: Add your drawing code here
 
             switch (gameState) 
             {
-                case enums.GameState.INGAME:
-                    _spriteBatch = InGameDraw(_spriteBatch);
+                case Enums.GameState.IN_GAME:
+                    spriteBatch = InGameDraw(spriteBatch);
                     break;
 
-                case enums.GameState.MENU:
-                    if (Server.Server.player[0].spriteSheets != null) gameState = enums.GameState.INGAME;
+                case Enums.GameState.MENU:
+                    if (Server.Server.Players[0].spriteSheets != null) gameState = Enums.GameState.IN_GAME;
                     break;
                 
-                case enums.GameState.MAX:
+                case Enums.GameState.MAX:
                     return;
-                
-                default:
-                    break;
             }
-            _spriteBatch.End();
+            spriteBatch.End();
             base.Draw(gameTime);
         }
 
-        private SpriteBatch InGameDraw(SpriteBatch spriteBatch) 
+        private SpriteBatch InGameDraw(SpriteBatch batch) 
         {
-            spriteBatch = client.Draw(spriteBatch, enemyHB);
+            batch = client.Draw(batch, enemyHb);
 
-            return spriteBatch;
+            return batch;
         }
     }
 }

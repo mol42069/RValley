@@ -1,80 +1,83 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace RValley.Maps.MapObjects
 {
     internal class Object
     {
-        private bool solid, breakable, breakAniFinish;
+        private readonly bool solid, breakable, breakAniFinish;
         public int[] pos;
-        public Texture2D[] spritesheet;
+        private readonly Texture2D spritesheet;
         private Rectangle[] sourceRectangles;
-        public Rectangle rect, drawRect;
-        public int hp;
-
-        public Object(int[] pos, Texture2D[] spritesheet, bool solid=true, bool breakable=false, int hp = 1)
+        public Rectangle rect;
+        private Rectangle drawRect;
+        private int hp;
+        private readonly int aniFrame;
+        private bool broken;
+        
+        public Object(int[] pos, Texture2D spritesheet, bool solid=true, bool breakable=false, int hp = 1)
         {
             this.solid = solid;
             this.breakable = breakable;
-            this.breakAniFinish = false;
+            breakAniFinish = false;
             this.pos = pos;
             this.hp = hp;
             this.spritesheet = spritesheet;
-            this.createSourceRectangles();
+            aniFrame = 0;
+            broken = false;
+            CreateSourceRectangles();
         }
-
-        public void LoadContent(Texture2D[] spritesheet)
-        {
-            this.spritesheet = spritesheet;
-            this.sourceRectangles = new Rectangle[spritesheet.Length];
-            for (int i = 0; i < spritesheet.Length; i++)
-            {
-                this.sourceRectangles[i] = new Rectangle(0, 0, spritesheet[i].Width, spritesheet[i].Height);
-            }
-            this.rect = new Rectangle(this.pos[0], this.pos[1], this.sourceRectangles[0].Width, this.sourceRectangles[0].Height);
-            this.drawRect = this.rect;
-        }
-
+        
         public bool Update()
-        { // true wenn object gelöscht werden soll/es gebrochen wurde.
-            if (this.hp <= 0 && this.breakAniFinish) return true;
-            else return false;
+        { // true if object should be deleted / was broken.
+            return hp <= 0 && breakAniFinish;
         }
 
         public SpriteBatch Draw(SpriteBatch spriteBatch)
         {
-            int[] tempPos = MapManager.calculateDrawPositionEntity(this.pos);
-            this.drawRect.X = tempPos[0];
-            this.drawRect.Y = tempPos[1];
-            for (int i = 0; i < this.spritesheet.Length; i++)
-            {
-                spriteBatch.Draw(this.spritesheet[i], this.rect, this.sourceRectangles[i], Color.White);
-            }
+            // draw the Object at the correct Position
+            // TODO: remove the draw-position-calculation from this
+            
+            // calculate the draw-position.
+            var tempPos = MapManager.CalculateDrawPositionEntity(pos);
+            drawRect.X = tempPos[0];
+            drawRect.Y = tempPos[1];
+            
+            // actually draw the Object.
+            spriteBatch.Draw(spritesheet, drawRect, sourceRectangles[broken ? aniFrame : 0], Color.White);
+            
             return spriteBatch;
         }
 
         public void BreakObj(int damage, int[] breakPoint)
         {
-            Point bPoint = new Point(breakPoint[0], breakPoint[1]);
-            if (this.breakable && this.rect.Contains(bPoint)) this.hp -= damage;
+            // break the Object.
+            var bPoint = new Point(breakPoint[0], breakPoint[1]);
+            
+            // not breakable / should not be broken.
+            if (!breakable || !rect.Contains(bPoint)) return;
+            
+            // damage the object and maybe break it.
+            hp -= damage;
+            if (hp <= 0) broken = true;
         }
 
-        public bool CollisionCheck(Rectangle rect)
+        public bool CollisionCheck(Rectangle collRect)
         {
-            return this.rect.Intersects(rect);
+            // Checks if a rectangle collides with this object 
+            // true if it collides.
+            return !solid || rect.Intersects(collRect);
         }
 
-        private void createSourceRectangles()
+        private void CreateSourceRectangles()
         {
-            this.sourceRectangles = new Rectangle[this.spritesheet.Length];
-            for (int i = 0; i < this.spritesheet.Length; i++)
+            var amount = spritesheet.Width / spritesheet.Height;
+            // create the Source rectangles those define where in the spritesheet we get the sprite from
+            sourceRectangles = new Rectangle[amount];
+            
+            for (var i = 0; i < amount; i++)
             {
-                this.sourceRectangles[i] = new Rectangle(i * rect.Width, 0, this.rect.Width, this.spritesheet[i].Height);
+                sourceRectangles[i] = new Rectangle(i * rect.Width, 0, rect.Width, spritesheet.Height);
             }
         }
     }
