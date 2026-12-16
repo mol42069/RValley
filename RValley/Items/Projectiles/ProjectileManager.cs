@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Microsoft.Xna.Framework.Graphics;
 
 namespace RValley.Items.Projectiles;
 
@@ -23,6 +24,13 @@ public static class ProjectileManager
             if (_projectiles[i].Update())
                 _projectiles.RemoveAt(i);
         }
+    }
+
+    public static SpriteBatch Draw(SpriteBatch spriteBatch)
+    {
+        foreach (var p in _projectiles) spriteBatch = p.Draw(spriteBatch);
+        
+        return spriteBatch;
     }
 
 

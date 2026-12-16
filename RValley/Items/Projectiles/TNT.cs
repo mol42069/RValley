@@ -35,13 +35,13 @@ namespace RValley.Items.Projectiles
             base.animationTimer.Start();
         }
 
-        public override bool Update(List<Player> enti)          
+        public override bool Update()          
         {
             // here we check if the projectile is exploding or not. If it is not exploding we just update the projectile like normal,
             // but if it is exploding we check if the animation is done and if we need to change the hitbox of the explosion.
             if (!base.exploding)
             {
-                base.Update(enti);
+                base.Update();
             }
             else
             {
@@ -59,11 +59,9 @@ namespace RValley.Items.Projectiles
                 }
 
                 // here we check if the animation is done and if we need to deal damage to the entities in range.
-                for (int i = 0; i < enti.Count; i++) {
+                for (int i = 0; i < PlayerManager.Players.Count; i++) {
                     // is a Players/entity in range of the explosion?
-                    if (this.range >= Math.Abs(base.rectangle.Center.X - enti[i].hitBox.Center.X) + Math.Abs(base.rectangle.Center.Y - enti[i].hitBox.Center.Y) && !this.hit && base.aniCount == 1) {
-                        enti[i].TakeDamage(base.damage);
-                        DmgNumberManager.AddNumber(enti[i], base.damage, false);
+                    if (this.range >= Math.Abs(base.rectangle.Center.X - PlayerManager.Players[i].hitBox.Center.X) + Math.Abs(base.rectangle.Center.Y - PlayerManager.Players[i].hitBox.Center.Y) && !this.hit && base.aniCount == 1) {
                         base.exploding = true;
                         base.aniCount = 0;
                         base.aniCountMax = base.expSourceRectangles.Length - 1;

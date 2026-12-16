@@ -14,7 +14,7 @@ namespace RValley.Entities.Enemies
         {
             base.targetOffset = targetOffset;
             base.damage = 5;
-            base.speed = 5;
+            base.speed = 1;
             base.hpMax = 100;
             base.hp = base.hpMax;
             base.reach = 100;

@@ -4,6 +4,8 @@ using Microsoft.Xna.Framework.Input;
 using RValley.Client.UI;
 using RValley.Maps;
 using System.Threading;
+using RValley.Entities;
+using RValley.Items.Projectiles;
 using RValley.Maps.MapObjects;
 
 namespace RValley
@@ -38,6 +40,8 @@ namespace RValley
             graphics.ApplyChanges();
             
             ObjectManager.Init(screenSize);
+            PlayerManager.Init();
+            ProjectileManager.Init();
 
             gameState = Enums.GameState.MENU;
             
@@ -229,7 +233,7 @@ namespace RValley
                     explosiveBallSprites[0]
                 };
                 // here we add those sprites
-                Server.Server.Players[0].LoadContent(playerSprites[(int)Enums.PlayerClass.KNIGHT], uiSprites, fireBallSprites, explosiveBallSprites);
+                PlayerManager.Players[0].LoadContent(playerSprites[(int)Enums.PlayerClass.KNIGHT], uiSprites, fireBallSprites, explosiveBallSprites);
 
                 var projectileSprites = new[] {explosiveBallSprites, fireBallSprites, tntSprites};
 
@@ -270,9 +274,9 @@ namespace RValley
 
                 case Enums.GameState.IN_GAME:
                     client.Update();
-                    var tempPlayerCount = Server.Server.Players.Count;
+                    var tempPlayerCount = PlayerManager.Players.Count;
 
-                    foreach (var p in Server.Server.Players)
+                    foreach (var p in PlayerManager.Players)
                         if (p.hp <= 0) tempPlayerCount--;
                    
                     if (tempPlayerCount == 0) 
@@ -304,7 +308,7 @@ namespace RValley
                     break;
 
                 case Enums.GameState.MENU:
-                    if (Server.Server.Players[0].spriteSheets != null) gameState = Enums.GameState.IN_GAME;
+                    if (PlayerManager.Players[0].spriteSheets != null) gameState = Enums.GameState.IN_GAME;
                     break;
                 
                 case Enums.GameState.MAX:

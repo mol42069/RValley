@@ -23,11 +23,6 @@ namespace RValley.Items
             base.PrimaryAttack(enemies);
         }
 
-        public override void Update(List<Enemies> enemies, List<Player> players)
-        {
-
-        }
-
         public override void PrimaryAttack(List<Enemies> enemies, int[] targetPosition, Texture2D[] sprite, int[] playerPos)
         {
                 

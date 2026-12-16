@@ -20,59 +20,63 @@ namespace RValley.Entities.Enemies
         protected Enemies() {
         }
 
-        public virtual void Update(List<Player> player) 
+        public new virtual void Update() 
         {
-            if (projectiles != null) 
-                foreach (var p in projectiles) p.Update();
-
             if (MapManager.BackgroundSprite == null) return;
             
             hitBox.X = position[0] + hitBoxOffset[0];
             hitBox.Y = position[1] + hitBoxOffset[1];
 
+            // otherwise distance doesn't change.
             if (target != null)
             {
-                distance = Math.Abs(target.hitBox.Center.X + targetOffset[0] - hitBox.Center.X) +
+                distance = Math.Abs(target.hitBox.Center.X + targetOffset[0] - hitBox.Center.X) + 
                            Math.Abs(target.hitBox.Center.Y + targetOffset[1] - hitBox.Center.Y);
             }
 
-            if (distance < reach)
+            drawBox.X = drawPosition[0];
+            drawBox.Y = drawPosition[1];
+
+            if (distance <= reach)
             {
-                // here we will do the attacks.
-                lastMovement[0] = 0;
-                lastMovement[1] = 0;
-                drawPosition = MapManager.CalculateDrawPositionEntity(position);
-                drawBox.X = drawPosition[0];
-                drawBox.Y = drawPosition[1];
-                PrimaryAttack(player[0]);
+                if (!alreadyAttacked && !primaryAttackActive && hp > 0)
+                {
+                    // here we will do the attacks.
+                    lastMovement[0] = 0;
+                    lastMovement[1] = 0;
+                        
+                    PrimaryAttack(PlayerManager.Players[0]);
+                }
             }
             else
             {
-                base.Movement(AIControll(player));
-
-                drawBox.X = drawPosition[0];
-                drawBox.Y = drawPosition[1];
+                
+                var x = AIControll();
+                Movement(x);
+                Utils.Print(
+                    $"Position: {position[0]}, {position[1]} | DrawPosition: {drawPosition[0]}, {drawPosition[1]}"
+                );
+                base.Update();
             }
-            drawPosition = MapManager.CalculateDrawPositionEntity(position);
-            base.Update();
-            
         }
 
-        protected float[] AIControll(List<Player> player)
+        protected float[] AIControll()
         {
-            // here we want to add the most basic ai which we might use multiple times. We want to call this in Update.
+            // here we want to add the most basic AI which we might use multiple times. We want to call this in Update.
             // we just walk straight to the Players.
 
-            if (target != null || player.Count <= 0) return new[] { 0f, 0f };
-            
-            target = player[0];
+            if (target == null) target = PlayerManager.Players[0];
 
+            if (target == null || PlayerManager.Players.Count <= 0) return new[] { 0f, 0f };
+            
+            
             var dist = Math.Abs(target.hitBox.Center.X - hitBox.Center.X) +
-                Math.Abs(target.hitBox.Center.Y - hitBox.Center.Y);
-                
-            for (var i = 1; i < player.Count; i++)
+                          Math.Abs(target.hitBox.Center.Y - hitBox.Center.Y);
+            
+            
+            for (var i = 1; i < PlayerManager.Players.Count; i++)
             {
-                var p = player[i];
+                var p = PlayerManager.Players[i];
 
                 var distX = Math.Abs(p.hitBox.Center.X - hitBox.Center.X);
                 var distY = Math.Abs(p.hitBox.Center.Y - hitBox.Center.Y);
@@ -84,6 +88,7 @@ namespace RValley.Entities.Enemies
                 dist = newDistance;
                 target = p;
             }
+            
             // Move towards the actual target.
             var distXs = target.hitBox.Center.X + targetOffset[0] - hitBox.Center.X;
             var distYs = target.hitBox.Center.Y + targetOffset[1] - hitBox.Center.Y;
@@ -95,7 +100,7 @@ namespace RValley.Entities.Enemies
                 Math.Sign(distXs),
                 Math.Sign(distYs)
             };
-
+            
             return nextMove;
         }
         public void PrimaryAttack(List<Player> player) 
@@ -125,8 +130,12 @@ namespace RValley.Entities.Enemies
 
         public override SpriteBatch Draw(SpriteBatch spriteBatch)
         {
-            // Draw all Projectiles if it isn't null
-            projectiles?.ToList().ForEach(p => spriteBatch = p.Draw(spriteBatch));
+            // Draw all Projectiles if it isn't nullif (projectiles != null)
+            if (projectiles != null)
+            {
+                for (var i = 0; i < projectiles.Count; i++)
+                    spriteBatch = projectiles[i].Draw(spriteBatch);
+            }
             
             // Draw if we need to draw otherwise don't draw.
             return hp > 0 ? base.Draw(spriteBatch) : spriteBatch;

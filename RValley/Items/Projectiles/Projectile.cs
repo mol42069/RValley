@@ -33,22 +33,17 @@ namespace RValley.Items.Projectiles
         {
         }
 
-        public virtual bool Update(List<Enemies> enemies)
-        {
-            // here we check if the projectile is exploding or not.
-            // If it is not exploding we just update the projectile like normal,
-            var distance = CalculateDistanceToTarget();
-
-            exploding = distance <= range;
-            
-            return exploding;
-        }
-
         public virtual bool Update() {
             // Update all go to Target but every Entity gets hurt.
             var distance = CalculateDistanceToTarget();
 
             exploding = distance <= range;
+
+            if (exploding && aniCount >= aniCountMax - 1)
+            {
+                DoDamage();
+                return true;
+            }
             
             getStaticMovement();
             
@@ -60,22 +55,7 @@ namespace RValley.Items.Projectiles
 
             return false;
         }
-        public virtual bool Update(List<Entities.Player> enti)          // return true if the projectile is to be deleted
-        {
-            var distance = CalculateDistanceToTarget();
-
-            exploding = distance <= range;
-            
-            getStaticMovement();
-
-            this.position[0] += (int)(this.staticMovement[0] * (float)this.speed);
-            this.position[1] += (int)(this.staticMovement[1] * (float)this.speed);
-
-            this.rectangle.X = this.position[0];
-            this.rectangle.Y = this.position[1];
-
-            return this.Animation();
-        }
+        
         protected void getStaticMovement()
         {
             int distx = this.rectangle.Center.X - this.targetPos[0];
@@ -175,8 +155,8 @@ namespace RValley.Items.Projectiles
         protected int CalculateDistanceToTarget()
         {
             // Calculate the Distance to our target.
-            return Math.Abs(rectangle.Center.X - targetPos[0]) + 
-                   Math.Abs(rectangle.Center.Y - targetPos[1]);
+            return (int)(Math.Abs((long)rectangle.Center.X - targetPos[0]) +
+                         Math.Abs((long)rectangle.Center.Y - targetPos[1]));
         }
 
         private bool DoDamage()
@@ -197,11 +177,9 @@ namespace RValley.Items.Projectiles
                 
                 entity.TakeDamage(damage);
                 DmgNumberManager.AddNumber(entity, damage, false);
-                
             }
 
             return false;
         }
-
     }
 }

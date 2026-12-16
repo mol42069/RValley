@@ -90,7 +90,7 @@ namespace RValley.Entities
             
             var list = new List<Player>();
             list.Add(this);
-            this.item[0].Update(enemies, list);
+            this.item[0].Update();
         }
 
         public void PrimaryAttack(List<Entities> entities)

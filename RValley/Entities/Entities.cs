@@ -33,6 +33,7 @@ namespace RValley.Entities
         protected Entities()
         {
             alive = true;
+            lastMovement = new[] { 0f, 0f };
         }
 
         protected virtual void Update()
@@ -137,12 +138,19 @@ namespace RValley.Entities
                     }
                 }
             }
+
+            drawBox.X = drawPosition[0];
+            drawBox.Y = drawPosition[1];
+
+            Animation();
         }
         public virtual SpriteBatch Draw(SpriteBatch spriteBatch)
         {
             // Draw the entity. (At least try.)
             try
             {
+                drawPosition = MapManager.CalculateDrawPositionEntity(position);
+                
                 spriteBatch.Draw(spriteSheets[(int)entityState], 
                                  drawBox, 
                                  sourceRectangle[(int)entityState][aniCount], 
@@ -155,7 +163,7 @@ namespace RValley.Entities
             return spriteBatch;
         }
 
-        public virtual void Movement(float[] move)
+        public void Movement(float[] move)
         {
             // with the next movement given we calculate the new Position of the entity.
             
@@ -163,7 +171,7 @@ namespace RValley.Entities
             if(primaryAttackActive || drawPosition == null) return;
 
             lastMovement = move;
-
+            
             // slow both directions, so diagonal walk isn't a lot faster.
             if (move[0] != 0 && move[1] != 0)
             {
@@ -175,7 +183,7 @@ namespace RValley.Entities
                 position[0] += (int)(move[0] * speed);
                 position[1] += (int)(move[1] * speed);
             }
-
+            
             hitBox.X = position[0] + hitBoxOffset[0];
             hitBox.Y = position[1] + hitBoxOffset[1];
 

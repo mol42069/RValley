@@ -3,6 +3,7 @@ using RValley.Maps;
 using System.Collections.Generic;
 using System.Threading;
 using System.Diagnostics;
+using RValley.Items.Projectiles;
 using ObjectManager = RValley.Maps.MapObjects.ObjectManager;
 
 namespace RValley.Server
@@ -13,8 +14,6 @@ namespace RValley.Server
         private static bool _initialized;
         
         private static Stopwatch _sAStopwatch, _stopwatch;
-
-        public static List<Player> Players;
 
         private static long _stillAliveTimerMaxMs, _frameTimeMs;
         private static int _tickRate;
@@ -33,9 +32,7 @@ namespace RValley.Server
 
             ObjectManager.Init(screenSize);
             
-            Players = new();
-            
-            Players.Add(new Player());
+            PlayerManager.Add(new Player());
 
             _stopwatch = new Stopwatch();
             _sAStopwatch = new Stopwatch();
@@ -81,12 +78,13 @@ namespace RValley.Server
                 // BETWEEN THE LINES GOES THE GAME CODE:
                 // ------------------------------------------------------------
 
-                MapManager.Update(Players[0].position, _screenSize);
+                MapManager.Update(PlayerManager.Players[0].position, _screenSize);
 
                 // Here we manage the draw positions
-                foreach (var p in Players) p.drawPosition = MapManager.CalculateDrawPositionEntity(p.position);
+                foreach (var p in PlayerManager.Players) p.drawPosition = MapManager.CalculateDrawPositionEntity(p.position);
 
-                MobManager.ServerSideUpdate(Players);
+                MobManager.ServerSideUpdate();
+                ProjectileManager.Update();
 
                 // ------------------------------------------------------------
 

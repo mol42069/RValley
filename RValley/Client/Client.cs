@@ -4,6 +4,8 @@ using RValley.Client.UI;
 using RValley.Maps;
 using System.Diagnostics;
 using System.Threading;
+using RValley.Entities;
+using RValley.Items.Projectiles;
 
 namespace RValley.Client
 {
@@ -42,19 +44,19 @@ namespace RValley.Client
             
             // HERE WE RUN THINGS LIKE ANIMATION AS WELL AS THE PLAYER.
 
-            Server.Server.Players[0].Update(MobManager._enemies);
-            Server.Server.Players[0].Movement(move);
+            PlayerManager.Players[0].Update(MobManager._enemies);
+            PlayerManager.Players[0].Movement(move);
 
             // here we do the attacks.
 
-            if (!Server.Server.Players[0].primaryAttackActive && Server.Server.Players[0].primaryAttackFinished)
+            if (!PlayerManager.Players[0].primaryAttackActive && PlayerManager.Players[0].primaryAttackFinished)
             {
-                Server.Server.Players[0].primaryAttackFinished = false;
-                Server.Server.Players[0].PrimaryAttack(MobManager._enemies, mousePosition);
+                PlayerManager.Players[0].primaryAttackFinished = false;
+                PlayerManager.Players[0].PrimaryAttack(MobManager._enemies, mousePosition);
 
             }
 
-            Server.Server.Players[0].AutoAttack(MobManager._enemies);
+            PlayerManager.Players[0].AutoAttack(MobManager._enemies);
 
             var mouseState = Mouse.GetState();
 
@@ -72,30 +74,30 @@ namespace RValley.Client
             {
                 // here we want to do things which are on mouse-click release.
 
-                Server.Server.Players[0].mouseReleased = true;
-                Server.Server.Players[0].mousePress = false;
+                PlayerManager.Players[0].mouseReleased = true;
+                PlayerManager.Players[0].mousePress = false;
             }
             else if (mouseClicked)
             {
                 // here we want to do things which are on mouse-click press
 
-                Server.Server.Players[0].mouseReleased = false;
-                Server.Server.Players[0].mousePress = true;
+                PlayerManager.Players[0].mouseReleased = false;
+                PlayerManager.Players[0].mousePress = true;
             }
             else
             {
                 // we need to set those variables back to false.
 
-                Server.Server.Players[0].mouseReleased = false;
-                Server.Server.Players[0].mousePress = false;
+                PlayerManager.Players[0].mouseReleased = false;
+                PlayerManager.Players[0].mousePress = false;
             }
 
             if (pastMouseClicked && !mouseClicked)
             {
                 mousePosition = new int[2] { mouseState.X, mouseState.Y };
                 
-                Server.Server.Players[0].direction = mousePosition[0] < Server.Server.Players[0].drawBox.Center.X;
-                Server.Server.Players[0].primaryAttackActive = true;
+                PlayerManager.Players[0].direction = mousePosition[0] < PlayerManager.Players[0].drawBox.Center.X;
+                PlayerManager.Players[0].primaryAttackActive = true;
             }
 
             pastMouseClicked = mouseClicked;
@@ -103,11 +105,11 @@ namespace RValley.Client
             DmgNumberManager.Update();
             
             // we do the animations.
-            Server.Server.Players[0].Animation();
+            PlayerManager.Players[0].Animation();
             MobManager.Animation();
         }
 
-        public void KeyHandler() {
+        private void KeyHandler() {
             // here we send the KeyStrokes and we poll the keyboard.
             this.move = new float[2] {0, 0};
             this.stopwatch.Start();
@@ -180,14 +182,16 @@ namespace RValley.Client
             //spriteBatch = Server.Server.objectManager.Draw(spriteBatch, Server.Server.mapManager);
             spriteBatch = MobManager.Draw(spriteBatch, enemyHealthBar);
             
-            for (int i = 0; i < Server.Server.Players.Count; i++)
+            for (var i = 0; i < PlayerManager.Players.Count; i++)
             {
-                spriteBatch = Server.Server.Players[i].Draw(spriteBatch);
+                spriteBatch = PlayerManager.Players[i].Draw(spriteBatch);
             }
+            
+            spriteBatch = ProjectileManager.Draw(spriteBatch);
 
             spriteBatch = DmgNumberManager.Draw(spriteBatch);
             
-            spriteBatch = Server.Server.Players[0].healthBar.Draw(spriteBatch, Server.Server.Players[0]);    // we have to make sure somewhere that Players[0] is the Players which is Running on this machine
+            spriteBatch = PlayerManager.Players[0].healthBar.Draw(spriteBatch, PlayerManager.Players[0]);    // we have to make sure somewhere that Players[0] is the Players which is Running on this machine
 
             return spriteBatch;
         }

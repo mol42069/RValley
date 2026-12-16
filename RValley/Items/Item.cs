@@ -27,15 +27,10 @@ namespace RValley.Items
 
         }
 
-        public virtual void Update(List<Enemies> enemies)
+        public virtual void Update()
         {
         
         }
-        public virtual void Update(List<Enemies> enemies, List<Player> players)
-        {
-
-        }
-
 
         public virtual void PrimaryAttack(List<Enemies> enemies) {
             // Auto attacks.

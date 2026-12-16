@@ -33,8 +33,9 @@ namespace RValley.Items.Projectiles
             base.animationTimer.Start();
         }
 
-        public override bool Update(List<Enemies> enemies)          // return true if the projectile is to be deleted
+        public override bool Update()          // return true if the projectile is to be deleted
         {
+            base.Update();
             if (!base.exploding)
             {
                 base.getStaticMovement();
@@ -66,14 +67,14 @@ namespace RValley.Items.Projectiles
                 }
 
                 if (base.exploding) {
-                    for (int i = 0; i < enemies.Count; i++)
+                    for (var i = 0; i < MobManager._enemies.Count; i++)
                     {       // HERE WE MAKE THE FIREBALL EXPLODE WHEN ITS CLOSE TO AN ENEMY.
-                        if (this.range >= (Math.Abs(enemies[i].hitBox.Center.X - base.rectangle.Center.X) + Math.Abs(enemies[i].hitBox.Center.Y - base.rectangle.Center.Y)))
+                        if (this.range >= (Math.Abs(MobManager._enemies[i].hitBox.Center.X - base.rectangle.Center.X) + Math.Abs(MobManager._enemies[i].hitBox.Center.Y - base.rectangle.Center.Y)))
                         {
-                            int damage = Utils.CalcDamage(base.damage, base.critChance, base.critBonus);
+                            int dmg = Utils.CalcDamage(base.damage, base.critChance, base.critBonus);
                         
-                            enemies[i].TakeDamage(damage);
-                            DmgNumberManager.AddNumber(enemies[i], damage, (base.damage != damage));
+                            MobManager._enemies[i].TakeDamage(dmg);
+                            DmgNumberManager.AddNumber(MobManager._enemies[i], dmg, (damage != dmg));
                         }
                     }
                 }

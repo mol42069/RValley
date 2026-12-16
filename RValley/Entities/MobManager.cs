@@ -19,7 +19,7 @@ namespace RValley
         private static Texture2D[][] projectileSprites;
         private static Rectangle[][][][] sourceRectangle;
         private static Random rand = new Random();
-        private static int _maxEnemyCount = 20;
+        private static int _maxEnemyCount = 1;
 
         private static void CreateSourceRectangles()
         {
@@ -61,7 +61,7 @@ namespace RValley
             projectileSprites = sprites;
         }
 
-        public static void ServerSideUpdate(List<Player> player)
+        public static void ServerSideUpdate()
         {
             if (sprites == null) return;
             
@@ -76,7 +76,7 @@ namespace RValley
 
             for (var i = _enemies.Count - 1; i >= 0; i--)
             {
-                _enemies[i].Update(player);
+                _enemies[i].Update();
 
                 if (_enemies[i].hp <= 0)
                 {
@@ -84,11 +84,11 @@ namespace RValley
                     _enemies.Remove(_enemies[i]);
                     
                     // TODO: Build a real round/difficulty System. (Not just AdjustDifficulty after a enemy dies.)
-                    AdjustDifficulty(1.1f);
+                    // AdjustDifficulty(1.1f);
                 }
             }
 
-            Spawn(player);
+            Spawn();
         }
 
         public static void ClientSideUpdate()
@@ -96,9 +96,9 @@ namespace RValley
             // needed ?
         }
 
-        private static void Spawn(List<Player> player)
+        private static void Spawn()
         {
-            if (projectileSprites == null || MapManager.BackgroundSprite == null || _enemies.Count >= 20) return;
+            if (projectileSprites == null || MapManager.BackgroundSprite == null || _enemies.Count >= _maxEnemyCount) return;
 
             var x = rand.Next(0, 2);
 

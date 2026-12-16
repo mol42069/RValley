@@ -35,8 +35,11 @@ namespace RValley.Items.Projectiles
             base.animationTimer.Start();
         }
 
-        public override bool Update(List<Enemies> enemies)          // return true if the projectile is to be deleted
+        public override bool Update()          // return true if the projectile is to be deleted
         {
+            // Base for movement.
+            base.Update();
+            
             if (!base.exploding)
             {
                 base.getStaticMovement();
@@ -56,23 +59,18 @@ namespace RValley.Items.Projectiles
                     base.aniCountMax = base.expSourceRectangles.Length - 1;
                 }
 
-                for (int i = 0; i < enemies.Count; i++) {       // HERE WE MAKE THE FIREBALL EXPLODE WHEN ITS CLOSE TO AN ENEMY.
+                for (var i = 0; i < MobManager._enemies.Count; i++) {       // HERE WE MAKE THE FIREBALL EXPLODE WHEN ITS CLOSE TO AN ENEMY.
                     // fixed a weird exception where the enemies list was being modified while iterating over it, causing a null reference exception. Now we check if the enemy is null before accessing its properties.
-                    var e = enemies[i];
+                    var e = MobManager._enemies[i];
                     if (e == null) continue;
-                    if ((this.range >= (Math.Abs(enemies[i].hitBox.Center.X - base.rectangle.Center.X) + Math.Abs(enemies[i].hitBox.Center.Y - base.rectangle.Center.Y)))) {
+                    if ((this.range >= (Math.Abs(MobManager._enemies[i].hitBox.Center.X - base.rectangle.Center.X) + Math.Abs(MobManager._enemies[i].hitBox.Center.Y - base.rectangle.Center.Y)))) {
                         base.exploding = true;
                         base.aniCount = 0;
                         base.aniCountMax = base.expSourceRectangles.Length - 1;
-
-                        int damage = Utils.CalcDamage(base.damage, base.critChance, base.critBonus);
-                        
-                        enemies[i].TakeDamage(damage);
-                        DmgNumberManager.AddNumber(enemies[i], damage, (base.damage != damage));
                     }
                 }
             }
-            else 
+            else
             {
                 base.rectangle.Width = base.explosionSprites.Height;
                 base.rectangle.Height = base.explosionSprites.Height;            
