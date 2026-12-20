@@ -45,7 +45,7 @@ namespace RValley.Entities
             
             if (lastMovement != null && alive)
             {
-                // HERE WE ENFORCE THE MAPLIMIT
+                // HERE WE ENFORCE THE MAP-LIMIT
                 if (hitBox.X < 0)
                 {
                     hitBox.X = 0;
@@ -144,6 +144,7 @@ namespace RValley.Entities
 
             Animation();
         }
+        
         public virtual SpriteBatch Draw(SpriteBatch spriteBatch)
         {
             // Draw the entity. (At least try.)
@@ -206,8 +207,6 @@ namespace RValley.Entities
             {
                 hitBox.Y = MapManager.BackgroundSprite.Height - hitBox.Height;
             }
-            position[0] = hitBox.X - hitBoxOffset[0];
-            position[1] = hitBox.Y - hitBoxOffset[1];
         }
 
         // we only want spriteSheets for one playerClass.

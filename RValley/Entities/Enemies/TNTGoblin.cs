@@ -9,14 +9,12 @@ namespace RValley.Entities.Enemies
     {
 
         private readonly int attackFrequency; 
-        private int lAttack;
         public TNTGoblin(int[] startingPos, int[] targetOffset, int aniCount)
         {
             this.targetOffset = targetOffset;
 
             damage = 50;
-
-            speed = 5;
+            speed = 2;
             hpMax = 100;
             hp = hpMax;
             reach = 700;
@@ -27,7 +25,6 @@ namespace RValley.Entities.Enemies
             spriteScale = 1.0f;
             projectiles = new List<Projectile>();
             attackFrequency = 1000;
-            lAttack = 0;
 
             this.aniCount = 0;
             entityState = Enums.EntityState.IDLE_L;
@@ -38,21 +35,13 @@ namespace RValley.Entities.Enemies
             this.aniCount = aniCount;
             aniCountMax = 0;
             this.aniTimerMax = new long[] { 50, 50, 100, 100};  // 0 = RUN | 1 = IDLE | 
-																						  // 2 = PATTACK | 3 = DEAD | 
-																						  // (see Enums.EntityState)
+                                                                // 2 = P-ATTACK | 3 = DEAD | 
+																// (see Enums.EntityState)
             lastMovement = new float[] { 0, 0 };
             direction = false;
 
             hitBoxOffset = new[] { 60, 112 };
             primaryAttackActive = false;
-        }
-
-        public override void Update()
-        {
-            base.Update();
-            
-            if (lAttack > 0) lAttack--;
-            else alreadyAttacked = false;
         }
 
         public override void PrimaryAttack(Player player)
@@ -66,7 +55,6 @@ namespace RValley.Entities.Enemies
             direction = player.position[0] <= position[0];
             
             alreadyAttacked = true;
-            lAttack = attackFrequency;
 
             var tPos = new int[2];
             var targetPos = new int[2];

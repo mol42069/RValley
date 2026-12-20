@@ -24,22 +24,19 @@ namespace RValley.Entities.Enemies
         {
             if (MapManager.BackgroundSprite == null) return;
             
-            hitBox.X = position[0] + hitBoxOffset[0];
-            hitBox.Y = position[1] + hitBoxOffset[1];
-
             // otherwise distance doesn't change.
             if (target != null)
             {
                 distance = Math.Abs(target.hitBox.Center.X + targetOffset[0] - hitBox.Center.X) + 
                            Math.Abs(target.hitBox.Center.Y + targetOffset[1] - hitBox.Center.Y);
             }
-
+            
             drawBox.X = drawPosition[0];
             drawBox.Y = drawPosition[1];
-
-            if (distance <= reach)
+            
+            if (distance <= reach / 10)
             {
-                if (!alreadyAttacked && !primaryAttackActive && hp > 0)
+                if (!primaryAttackActive && hp > 0)
                 {
                     // here we will do the attacks.
                     lastMovement[0] = 0;
@@ -50,17 +47,13 @@ namespace RValley.Entities.Enemies
             }
             else
             {
-                
-                var x = AIControll();
+                var x = AIControll();                
                 Movement(x);
-                Utils.Print(
-                    $"Position: {position[0]}, {position[1]} | DrawPosition: {drawPosition[0]}, {drawPosition[1]}"
-                );
                 base.Update();
             }
         }
 
-        protected float[] AIControll()
+        private float[] AIControll()
         {
             // here we want to add the most basic AI which we might use multiple times. We want to call this in Update.
             // we just walk straight to the Players.
